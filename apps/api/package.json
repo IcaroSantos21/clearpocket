@@ -1,0 +1,10 @@
+{
+  "name": "@clearpocket/api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo \"api: not implemented yet\"",
+    "build": "echo \"api: not implemented yet\"",
+    "test": "echo \"api: no tests yet\""
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@clearpocket/shared",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "echo \"api: not implemented yet\"",
+    "test": "echo \"shared: no tests yey\""
+  }
+}
