@@ -29,6 +29,10 @@ Everything works with manually entered data. Bank integrations and AI are out of
 
 React + TypeScript on the front end, Node.js + TypeScript on the back end and PostgreSQL, organized as a modular monolith in a pnpm monorepo. The interface will be available in English and Portuguese (pt-BR).
 
+## Getting started
+
+Setup instructions are not available yet. They will be added when the monorepo is created in Phase 0 (see the [milestones](../../milestones)).
+
 ## Documentation
 
 - [Project document (English)](docs/CLEARPOCKET.md)
@@ -42,7 +46,7 @@ Work is split into eight phases, from foundation to release. Follow the progress
 
 ## Contributing
 
-Commits follow the Conventional Commits pattern with an optional emoji, for example `:sparkles: feat(api): add POST /auth/register`. A full contributing guide will be added in Phase 0.
+Commits follow the Conventional Commits pattern with an optional emoji, for example `:sparkles: feat(api): add POST /auth/register`. Read the [contributing guide](CONTRIBUTING.md) for the branch, commit and pull request conventions.
 
 ## License
 
