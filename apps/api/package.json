@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
     "build": "tsdown",
-    "test": "node dist/server.js",
     "start": "node dist/server.mjs",
-    "typecheck": "tsc --NoEmit"
+    "typecheck": "tsc --NoEmit",
+    "test": "echo \"api: no tests yet\""
   },
   "dependencies": {
     "express": "^5.3.0",
