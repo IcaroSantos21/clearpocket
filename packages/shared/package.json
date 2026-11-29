@@ -2,9 +2,16 @@
   "name": "@clearpocket/shared",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
-    "build": "echo \"shared: not implemented yet\"",
-    "test": "echo \"shared: no tests yey\"",
-    "typecheck": "tsc --NoEmit"
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --NoEmit",
+    "test": "echo \"shared: no tests yey\""
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   }
 }

@@ -1,5 +1,4 @@
-export type ErrorCode =
-  "VALIDATION_ERROR" | "UNAUTHORIZED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "INTERNAL_ERROR";
+import type { ErrorCode } from "@clearpocket/shared";
 
 export interface ErrorDetail {
   field?: string;

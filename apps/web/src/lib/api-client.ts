@@ -1,3 +1,5 @@
+import type { ErrorCode } from "@clearpocket/shared";
+
 export const API_BASE_URL = "/api/v1";
 
 interface ApiErrorDetail {
@@ -6,13 +8,13 @@ interface ApiErrorDetail {
 }
 
 interface ApiErrorBody {
-  error: { code: string; message: string; details?: ApiErrorDetail[] };
+  error: { code: ErrorCode; message: string; details?: ApiErrorDetail[] };
 }
 
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
-    public readonly code: string,
+    public readonly code: ErrorCode | "UNKNOWN_ERROR",
     message: string,
     public readonly details: ApiErrorDetail[] = [],
   ) {
