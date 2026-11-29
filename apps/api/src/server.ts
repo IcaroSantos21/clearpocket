@@ -1,11 +1,13 @@
 import { createApp } from "./app";
 import { env } from "./config/env";
 import { logger } from "./lib/logger";
+import { ALERT_TYPES } from "@clearpocket/shared";
 
 const app = createApp();
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, "API listening");
+  logger.info({ ALERT_TYPES });
 });
 
 const shutdown = (signal: string) => {
