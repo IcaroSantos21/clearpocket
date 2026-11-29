@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "echo \"api: not implemented yet\"",
     "build": "echo \"api: not implemented yet\"",
-    "test": "echo \"api: no tests yet\""
+    "test": "echo \"api: no tests yet\"",
+    "typecheck": "tsc --NoEmit"
   }
 }

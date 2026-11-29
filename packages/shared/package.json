@@ -3,7 +3,8 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "build": "echo \"api: not implemented yet\"",
-    "test": "echo \"shared: no tests yey\""
+    "build": "echo \"shared: not implemented yet\"",
+    "test": "echo \"shared: no tests yey\"",
+    "typecheck": "tsc --NoEmit"
   }
 }
