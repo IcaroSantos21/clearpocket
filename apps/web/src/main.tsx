@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { RouterProvider } from "react-router/dom";
 import { router } from "./app/router";
 import { queryClient } from "./lib/query-client";
+import "./styles/tokens.css";
+import "./styles/base.css";
 import "./index.css";
 import "./i18n";
 

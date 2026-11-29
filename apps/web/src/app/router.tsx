@@ -10,6 +10,7 @@ import { RecurringPage } from "../pages/RecurringPage";
 import { SettingsPage } from "../pages/SettingsPage";
 import { SignUpPage } from "../pages/SignUpPage";
 import { TransactionsPage } from "../pages/TransactionsPage";
+import { DesignPage } from "../pages/DesignPage";
 
 export const router = createBrowserRouter([
   { path: "/login", Component: LoginPage },
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
     Component: AppLayout,
     children: [
       { index: true, Component: DashboardPage },
+      ...(import.meta.env.DEV ? [{ path: "design", Component: DesignPage }] : []),
       { path: "transactions", Component: TransactionsPage },
       { path: "budgets", Component: BudgetsPage },
       { path: "recurring", Component: RecurringPage },

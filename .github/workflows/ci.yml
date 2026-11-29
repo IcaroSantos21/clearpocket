@@ -49,6 +49,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm i18n:check
+      - run: pnpm contrast:check
       - run: pnpm format:check
       - run: pnpm typecheck
       - run: pnpm test
