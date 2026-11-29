@@ -1,0 +1,35 @@
+{
+  "common": {
+    "comingSoon": "Em breve."
+  },
+  "nav": {
+    "label": "Navegação principal",
+    "dashboard": "Painel",
+    "transactions": "Transações",
+    "budgets": "Orçamentos",
+    "recurring": "Contas recorrentes",
+    "projection": "Projeção",
+    "insights": "Insights",
+    "settings": "Configurações"
+  },
+  "dashboard": { "title": "Painel" },
+  "transactions": { "title": "Transações" },
+  "budgets": { "title": "Orçamentos" },
+  "recurring": { "title": "Contas recorrentes" },
+  "projection": { "title": "Projeção" },
+  "insights": { "title": "Insights" },
+  "settings": {
+    "title": "Configurações",
+    "language": { "label": "Idioma" }
+  },
+  "auth": {
+    "login": { "title": "Entrar" },
+    "signUp": { "title": "Criar conta" }
+  },
+  "notFound": { "title": "Página não encontrada" },
+  "apiStatus": {
+    "checking": "API: verificando...",
+    "ok": "API: {{status}}",
+    "unavailable": "API: indisponível"
+  }
+}

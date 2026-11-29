@@ -5,6 +5,7 @@ import { RouterProvider } from "react-router/dom";
 import { router } from "./app/router";
 import { queryClient } from "./lib/query-client";
 import "./index.css";
+import "./i18n";
 
 const rootElement = document.getElementById("root");
 if (!rootElement) throw new Error("Root element not found");

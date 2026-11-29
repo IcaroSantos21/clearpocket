@@ -1,8 +1,12 @@
+import { useTranslation } from "react-i18next";
+
 export function BudgetsPage() {
+  const { t } = useTranslation();
+
   return (
     <section>
-      <h1>Budgets</h1>
-      <p>Coming soon.</p>
+      <h1>{t("budgets.title")}</h1>
+      <p>{t("common.comingSoon")}</p>
     </section>
   );
 }
