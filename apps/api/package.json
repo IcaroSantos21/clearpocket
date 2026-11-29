@@ -3,9 +3,23 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "echo \"api: not implemented yet\"",
-    "build": "echo \"api: not implemented yet\"",
-    "test": "echo \"api: no tests yet\"",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
+    "build": "tsdown",
+    "test": "node dist/server.js",
+    "start": "node dist/server.mjs",
     "typecheck": "tsc --NoEmit"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.4",
+    "pino-pretty": "^13.2.0",
+    "tsdown": "^0.23.7",
+    "tsx": "^4.23.15"
   }
 }
