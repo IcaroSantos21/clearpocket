@@ -34,3 +34,10 @@ a {
 .num {
   font-variant-numeric: tabular-nums;
 }
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
