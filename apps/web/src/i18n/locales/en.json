@@ -1,0 +1,35 @@
+{
+  "common": {
+    "comingSoon": "Coming soon."
+  },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "budgets": "Budgets",
+    "recurring": "Recurring items",
+    "projection": "Projection",
+    "insights": "Insights",
+    "settings": "Settings"
+  },
+  "dashboard": { "title": "Dashboard" },
+  "transactions": { "title": "Transactions" },
+  "budgets": { "title": "Budgets" },
+  "recurring": { "title": "Recurring items" },
+  "projection": { "title": "Projection" },
+  "insights": { "title": "Insights" },
+  "settings": {
+    "title": "Settings",
+    "language": { "label": "Language" }
+  },
+  "auth": {
+    "login": { "title": "Log in" },
+    "signUp": { "title": "Sign up" }
+  },
+  "notFound": { "title": "Page not found" },
+  "apiStatus": {
+    "checking": "API: checking...",
+    "ok": "API: {{status}}",
+    "unavailable": "API: unavailable"
+  }
+}
