@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum TransactionType {
+  income
+  expense
+}
+
+enum TransactionStatus {
+  planned
+  posted
+}
+
+enum RecurrenceFrequency {
+  monthly
+  weekly
+  yearly
+}
+
+model User {
+  id                  String   @id @default(uuid(7)) @db.Uuid
+  email               String   @unique
+  passwordHash        String   @map("password_hash")
+  locale              String   @default("en")
+  currency            String   @default("BRL") @db.Char(3)
+  openingBalanceCents Int      @default(0) @map("opening_balance_cents")
+  createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  categories     Category[]
+  transactions   Transaction[]
+  budgets        Budget[]
+  recurringRules RecurringRule[]
+
+  @@map("users")
+}
+
+model Category {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String?   @map("user_id") @db.Uuid
+  key        String?   @unique
+  name       String?
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user           User?           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions   Transaction[]
+  budgets        Budget[]
+  recurringRules RecurringRule[]
+
+  @@unique([userId, name])
+  @@map("categories")
+}
+
+model Transaction {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  userId          String            @map("user_id") @db.Uuid
+  categoryId      String            @map("category_id") @db.Uuid
+  recurringRuleId String?           @map("recurring_rule_id") @db.Uuid
+  type            TransactionType
+  status          TransactionStatus
+  amountCents     Int               @map("amount_cents")
+  date            DateTime          @db.Date
+  description     String            @default("")
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category      Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  recurringRule RecurringRule? @relation(fields: [recurringRuleId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([userId, status, date])
+  @@index([categoryId])
+  @@index([recurringRuleId])
+  @@map("transactions")
+}
+
+model Budget {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  categoryId String   @map("category_id") @db.Uuid
+  month      String   @db.Char(7)
+  limitCents Int      @map("limit_cents")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId, month])
+  @@index([categoryId])
+  @@map("budgets")
+}
+
+model RecurringRule {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  userId      String              @map("user_id") @db.Uuid
+  categoryId  String              @map("category_id") @db.Uuid
+  type        TransactionType
+  amountCents Int                 @map("amount_cents")
+  description String              @default("")
+  frequency   RecurrenceFrequency
+  dueDay      Int                 @map("due_day") @db.SmallInt
+  startDate   DateTime            @map("start_date") @db.Date
+  endDate     DateTime?           @map("end_date") @db.Date
+  createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  transactions Transaction[]
+
+  @@index([userId])
+  @@index([categoryId])
+  @@map("recurring_rules")
+}
