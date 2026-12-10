@@ -569,7 +569,7 @@ Para a pesquisa com usuários e a validação do MVP:
 - [ ] Product brief de uma página
 - [ ] User stories com critérios de aceite para os 7 requisitos do MVP
 - [ ] ERD finalizado
-- [ ] Contrato OpenAPI das primeiras fatias
+- [x] Contrato OpenAPI das primeiras fatias
 - [x] ADRs 001, 002 e 003 escritos
 - [ ] Guia de i18n com as convenções de chaves
 - [ ] Design tokens definidos em código

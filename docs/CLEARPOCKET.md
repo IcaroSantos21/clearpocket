@@ -566,7 +566,7 @@ For the user research and MVP validation:
 - [ ] One-page product brief
 - [ ] User stories with acceptance criteria for the 7 MVP requirements
 - [ ] ERD finalized
-- [ ] OpenAPI contract for the first slices
+- [x] OpenAPI contract for the first slices
 - [x] ADRs 001, 002 and 003 written
 - [ ] i18n guide with key conventions
 - [ ] Design tokens defined in code
