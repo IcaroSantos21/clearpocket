@@ -12,3 +12,11 @@ export const registerRequestSchema = z.strictObject({
 });
 
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
+
+/** No password rules here: a failed login must not describe them. The cap bounds hashing cost. */
+export const loginRequestSchema = z.strictObject({
+  email: emailSchema,
+  password: z.string().min(1).max(128),
+});
+
+export type LoginRequest = z.infer<typeof loginRequestSchema>;

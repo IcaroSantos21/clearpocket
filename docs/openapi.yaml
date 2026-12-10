@@ -147,6 +147,7 @@ paths:
           description: Logged in
           headers:
             Set-Cookie: { $ref: "#/components/headers/SessionCookie" }
+            X-CSRF-Token: { $ref: "#/components/headers/CsrfToken" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/User" }
