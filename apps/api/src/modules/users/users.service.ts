@@ -1,4 +1,9 @@
-import { emailSchema, loginRequestSchema, registerRequestSchema } from "@clearpocket/shared";
+import {
+  emailSchema,
+  loginRequestSchema,
+  registerRequestSchema,
+  updateProfileRequestSchema,
+} from "@clearpocket/shared";
 import { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../lib/errors";
 import { hashPassword, verifyPassword } from "../../lib/password";
@@ -59,3 +64,8 @@ export const verifyCredentials = async (db: Database, input: unknown) => {
 
 export const findUserById = async (db: Database, id: string) =>
   db.user.findUnique({ where: { id }, select: publicUser });
+
+export const updateProfile = async (db: Database, userId: string, input: unknown) => {
+  const changes = updateProfileRequestSchema.parse(input);
+  return db.user.update({ where: { id: userId }, data: changes, select: publicUser });
+};

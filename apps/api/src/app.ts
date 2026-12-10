@@ -8,6 +8,7 @@ import { errorHandler } from "./middleware/error-handler";
 import { notFound } from "./middleware/not-found";
 import { createAuthRouter } from "./modules/auth/auth.routes";
 import { healthRouter } from "./modules/health/health.routes";
+import { createProfileRouter } from "./modules/users/users.routes";
 
 export interface AppDependencies {
   db: Database;
@@ -30,6 +31,7 @@ export const createApp = ({ db, logger = defaultLogger }: AppDependencies) => {
   });
   api.use("/health", healthRouter);
   api.use("/auth", createAuthRouter(db));
+  api.use("/me", createProfileRouter(db));
   app.use("/api/v1", api);
 
   app.use(notFound);
