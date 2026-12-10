@@ -17,3 +17,26 @@ export const createSession = async (db: Database, userId: string) => {
 
   return { token, csrfToken, expiresAt };
 };
+
+/** Returns the live session of a cookie token. An expired one is deleted on sight. */
+export const findSession = async (db: Database, token: string) => {
+  const session = await db.session.findUnique({
+    where: { id: hashToken(token) },
+    select: { id: true, userId: true, csrfToken: true, expiresAt: true },
+  });
+
+  if (session && session.expiresAt <= new Date()) {
+    await db.session.deleteMany({ where: { id: session.id, userId: session.userId } });
+    return null;
+  }
+
+  return session;
+};
+
+export const deleteSession = async (db: Database, token: string) => {
+  await db.session.deleteMany({ where: { id: hashToken(token) } });
+};
+
+export const deleteExpiredSessions = async (db: Database, userId: string) => {
+  await db.session.deleteMany({ where: { userId, expiresAt: { lte: new Date() } } });
+};

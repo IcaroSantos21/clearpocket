@@ -1,7 +1,7 @@
-import { emailSchema, registerRequestSchema } from "@clearpocket/shared";
+import { emailSchema, loginRequestSchema, registerRequestSchema } from "@clearpocket/shared";
 import { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../lib/errors";
-import { hashPassword } from "../../lib/password";
+import { hashPassword, verifyPassword } from "../../lib/password";
 import type { Database } from "../../lib/prisma";
 
 /** What may leave this module. A new column stays private until it is listed here. */
@@ -33,3 +33,26 @@ export const createUser = async (db: Database, input: unknown) => {
 
 export const findUserByEmail = async (db: Database, email: string) =>
   db.user.findUnique({ where: { email: emailSchema.parse(email) }, select: publicUser });
+
+let unknownEmailHash: Promise<string> | undefined;
+
+export const verifyCredentials = async (db: Database, input: unknown) => {
+  const { email, password } = loginRequestSchema.parse(input);
+  const found = await db.user.findUnique({
+    where: { email },
+    select: { id: true, passwordHash: true },
+  });
+
+  // An unknown email costs one verification too, so response time does not reveal accounts.
+  unknownEmailHash ??= hashPassword("no account has this password");
+  const passwordMatches = await verifyPassword(
+    found?.passwordHash ?? (await unknownEmailHash),
+    password,
+  );
+
+  if (!found || !passwordMatches) {
+    throw new AppError(401, "INVALID_CREDENTIALS", "Invalid credentials");
+  }
+
+  return db.user.findUniqueOrThrow({ where: { id: found.id }, select: publicUser });
+};
