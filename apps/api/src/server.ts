@@ -1,13 +1,12 @@
 import { createApp } from "./app";
 import { env } from "./config/env";
 import { logger } from "./lib/logger";
-import { ALERT_TYPES } from "@clearpocket/shared";
+import { createPrismaClient } from "./lib/prisma";
 
-const app = createApp();
+const app = createApp({ db: createPrismaClient(env.DATABASE_URL) });
 
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT }, "API listening");
-  logger.info({ ALERT_TYPES });
 });
 
 const shutdown = (signal: string) => {

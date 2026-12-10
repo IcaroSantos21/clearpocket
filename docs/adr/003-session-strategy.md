@@ -27,11 +27,10 @@ Use **server-side sessions** stored in PostgreSQL.
 - The web app must obtain the CSRF token and send it on every `POST`, `PUT`, `PATCH` and `DELETE`.
 - The session id and the CSRF token must never be logged. The logger already redacts the `cookie` request header; the `set-cookie` response header and the CSRF header must be added.
 
-## Open points
+## Decided in the auth slice
 
-To decide in the auth slice:
-
-- Session lifetime, renewal and cleanup of expired sessions.
-- How the client receives the CSRF token, and the header name.
-- CSRF protection for login and registration, which happen before a session exists.
-- Whether the stored session id is hashed.
+- **Lifetime:** 30 days from login, with no renewal. An expired session is deleted when it is used or when its user logs in again.
+- **Cookie:** `__Host-session`, `httpOnly`, `Secure`, `SameSite=Lax`, `Path=/`.
+- **Stored id:** only the SHA-256 of the token in the cookie, so a leaked table cannot be replayed.
+- **CSRF token:** one per session, sent to the client in the `X-CSRF-Token` response header of register, login and `GET /auth/me`, and returned by the client in the same header.
+- **Register and login:** no session exists yet, so they accept only JSON bodies and reject requests from another origin (`Sec-Fetch-Site`, or `Origin` for browsers that do not send it).
