@@ -158,7 +158,7 @@ Esses itens aumentam a complexidade técnica, de segurança ou regulatória. O M
 
 - `REC-01` Criar regras recorrentes (receita ou despesa) com frequência e dia de vencimento.
 - `REC-02` Editar ou encerrar uma regra.
-- `REC-03` O sistema gera ocorrências previstas a partir das regras.
+- `REC-03` O sistema gera ocorrências previstas a partir das regras (calculadas na hora, ver ADR-001).
 - `REC-04` Editar ou pular uma ocorrência isolada sem alterar a regra.
 
 **Dashboard (DSH)**
@@ -323,7 +323,7 @@ RecurringRule
 - Indexar `Transaction` em `(userId, date)` e `(userId, status, date)`.
 - Toda consulta filtra por `userId` (isolamento).
 - Categorias do sistema têm `key` (ex.: `FOOD`) e não têm `name`; categorias do usuário têm `name` e não têm `key`.
-- Decisão em aberto: materializar as ocorrências no banco ou calcular na hora (ver ADR-001).
+- As ocorrências são calculadas na hora, sem materialização (ver [ADR-001](adr/001-recurring-occurrences.md)).
 
 ---
 
@@ -426,7 +426,7 @@ clearpocket/
 ## 13. Segurança
 
 - Senhas com hash argon2 (ou bcrypt).
-- Sessão via JWT em cookie **httpOnly, Secure e SameSite**, com proteção contra CSRF.
+- Sessão no servidor identificada por cookie **httpOnly, Secure e SameSite**, com token CSRF em header (ver [ADR-003](adr/003-session-strategy.md)).
 - Autorização em toda rota e toda consulta filtrada por `userId`.
 - Validação de entrada em todos os endpoints (zod).
 - Rate limiting no login e no cadastro.
@@ -540,9 +540,9 @@ Escreva um ADR curto (contexto, decisão, consequências) para cada uma.
 
 | ADR | Decisão | Observações |
 |---|---|---|
-| 001 | Materializar as ocorrências recorrentes ou calcular na hora | Materializar facilita editar uma ocorrência isolada; calcular é mais simples |
-| 002 | NestJS ou Express | NestJS combina com monólito modular; Express é mais leve |
-| 003 | Estratégia de sessão | JWT em cookie httpOnly ou sessão no servidor |
+| 001 | Materializar as ocorrências recorrentes ou calcular na hora | [Calcular na hora](adr/001-recurring-occurrences.md) |
+| 002 | NestJS ou Express | [Express](adr/002-api-framework.md) |
+| 003 | Estratégia de sessão | [Sessão no servidor com token CSRF em header](adr/003-session-strategy.md) |
 | 004 | Dinheiro em centavos inteiros | Já decidido |
 | 005 | Datas como datas puras de calendário | Já decidido |
 | 006 | Backend devolve códigos, frontend traduz | Já decidido |
@@ -570,7 +570,7 @@ Para a pesquisa com usuários e a validação do MVP:
 - [ ] User stories com critérios de aceite para os 7 requisitos do MVP
 - [ ] ERD finalizado
 - [ ] Contrato OpenAPI das primeiras fatias
-- [ ] ADRs 001, 002 e 003 escritos
+- [x] ADRs 001, 002 e 003 escritos
 - [ ] Guia de i18n com as convenções de chaves
 - [ ] Design tokens definidos em código
 - [ ] Repositório criado com a estrutura do monorepo e CI

@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "prisma-migration-reviewer": {
+      "commit": "874ba3124853ff8334b0b76a8ae01594c3bdd17e",
+      "computedHash": "f92e19e8814a27e487202f2d9f1b60bb30112de3bb5d5e487c0d1e3ebb762904",
+      "skillPath": "skills/prisma-migration-reviewer/SKILL.md",
+      "source": "Nembie/claude-code-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

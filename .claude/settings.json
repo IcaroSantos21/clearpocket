@@ -17,13 +17,6 @@
       "Bash(gh pr diff *)",
       "Bash(gh pr checks *)"
     ],
-    "ask": [
-      "Bash(git push *)",
-      "Bash(pnpm db:reset)",
-      "Bash(docker compose down *)",
-      "Bash(pnpm add *)",
-      "Bash(pnpm remove *)"
-    ],
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.local)",
@@ -35,6 +28,13 @@
       "Bash(git push * -f)",
       "Bash(git push origin main*)",
       "Edit(pnpm-lock.yaml)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(pnpm db:reset)",
+      "Bash(docker compose down *)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm remove *)"
     ]
   },
   "hooks": {
@@ -50,5 +50,8 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "superpowers@superpowers-marketplace": true
   }
 }
