@@ -7,11 +7,17 @@
     "build": "tsdown",
     "start": "node dist/server.mjs",
     "typecheck": "tsc --NoEmit",
-    "test": "echo \"api: no tests yet\"",
+    "test": "vitest run",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
     "db:validate": "prisma validate",
     "db:format": "prisma format"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "argon2": "^0.45.2",
     "express": "^5.3.0",
     "pino": "^10.4.0",
     "pino-http": "^11.0.0",
@@ -25,6 +31,7 @@
     "pino-pretty": "^13.2.0",
     "prisma": "^7.10.1",
     "tsdown": "^0.23.7",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.15",
+    "vitest": "^5.1.2"
   }
 }
