@@ -22,6 +22,11 @@ info:
     cookie holding an opaque id ([ADR-003](adr/003-session-strategy.md)). The cookie is
     `__Host-session` and the session lasts 30 days.
 
+    ## Rate limits
+
+    Per client IP: login allows 10 failed attempts every 15 minutes, and register 5 requests an
+    hour. `429` responses carry `Retry-After`.
+
     ## CSRF
 
     Register, login and `GET /auth/me` return the session's CSRF token in the `X-CSRF-Token`
@@ -42,7 +47,7 @@ info:
     | 404 | `NOT_FOUND` | Unknown route or record |
     | 409 | `CONFLICT` | The request conflicts with the current state |
     | 409 | `EMAIL_ALREADY_USED` | Registration with an existing email |
-    | 429 | `RATE_LIMITED` | Too many attempts (**proposed**: not in `ERROR_CODES` yet) |
+    | 429 | `RATE_LIMITED` | Too many attempts |
     | 500 | `INTERNAL_ERROR` | Unexpected failure |
 
     For `VALIDATION_ERROR`, `details[]` lists one entry per problem. `field` is the dotted path
@@ -61,7 +66,6 @@ info:
     Items marked **proposed** are not defined by the specification and can change.
     Still undecided:
 
-    - Rate limits for register and login.
     - Whether a category restricts the transaction `type` (for example `INCOME` on an expense).
     - How computed recurring occurrences appear in `GET /transactions`
       ([ADR-001](adr/001-recurring-occurrences.md)). For now it lists stored transactions only.
@@ -126,6 +130,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
               example:
                 error: { code: EMAIL_ALREADY_USED, message: Email already used }
+        "403": { $ref: "#/components/responses/CsrfFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
         "500": { $ref: "#/components/responses/InternalError" }
 
@@ -161,6 +166,7 @@ paths:
               schema: { $ref: "#/components/schemas/Error" }
               example:
                 error: { code: INVALID_CREDENTIALS, message: Invalid credentials }
+        "403": { $ref: "#/components/responses/CsrfFailed" }
         "429": { $ref: "#/components/responses/RateLimited" }
         "500": { $ref: "#/components/responses/InternalError" }
 
@@ -189,6 +195,8 @@ paths:
       responses:
         "200":
           description: The current user
+          headers:
+            X-CSRF-Token: { $ref: "#/components/headers/CsrfToken" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/User" }
