@@ -1,4 +1,5 @@
 import express from "express";
+import helmet from "helmet";
 import type { Logger } from "pino";
 import { pinoHttp } from "pino-http";
 import { logger as defaultLogger } from "./lib/logger";
@@ -17,9 +18,16 @@ export const createApp = ({ db, logger = defaultLogger }: AppDependencies) => {
   const app = express();
   app.disable("x-powered-by");
   app.use(pinoHttp({ logger }));
+  // No CORS headers on purpose: the web app calls the API from its own origin.
+  app.use(helmet());
   app.use(express.json());
 
   const api = express.Router();
+  // Responses hold personal data and CSRF tokens.
+  api.use((_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
   api.use("/health", healthRouter);
   api.use("/auth", createAuthRouter(db));
   app.use("/api/v1", api);

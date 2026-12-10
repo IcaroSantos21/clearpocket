@@ -56,3 +56,6 @@ export const verifyCredentials = async (db: Database, input: unknown) => {
 
   return db.user.findUniqueOrThrow({ where: { id: found.id }, select: publicUser });
 };
+
+export const findUserById = async (db: Database, id: string) =>
+  db.user.findUnique({ where: { id }, select: publicUser });

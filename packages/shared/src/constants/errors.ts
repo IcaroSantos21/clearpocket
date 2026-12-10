@@ -7,6 +7,7 @@ export const ERROR_CODES = [
   "INTERNAL_ERROR",
   "EMAIL_ALREADY_USED",
   "INVALID_CREDENTIALS",
+  "RATE_LIMITED",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

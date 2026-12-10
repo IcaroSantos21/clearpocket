@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Writable } from "node:stream";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { startApp } from "../../../test/app";
 import { testDatabaseUrl } from "../../../test/database-url";
 import { createLogger } from "../../lib/logger";
@@ -30,17 +30,18 @@ const register = (body: unknown, headers: Record<string, string> = {}) =>
 const cookieToken = (response: Response) =>
   /^__Host-session=([^;]+)/.exec(response.headers.get("set-cookie") ?? "")?.[1] ?? "";
 
-beforeAll(async () => {
-  app = await startApp({ db, logger });
-});
-
+// A fresh app per test starts with empty rate limit counters.
 beforeEach(async () => {
   await db.user.deleteMany();
+  app = await startApp({ db, logger });
   logs = "";
 });
 
-afterAll(async () => {
+afterEach(async () => {
   await app.close();
+});
+
+afterAll(async () => {
   await db.$disconnect();
 });
 

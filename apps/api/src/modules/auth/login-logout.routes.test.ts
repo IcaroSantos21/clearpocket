@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
 import { startApp } from "../../../test/app";
 import { request, sessionFrom } from "../../../test/client";
 import { testDatabaseUrl } from "../../../test/database-url";
@@ -13,16 +13,17 @@ const login = (body: unknown = input) => post("/auth/login", { body });
 const post = (path: string, options?: Parameters<typeof request>[3]) =>
   request(app.url, "POST", path, options);
 
-beforeAll(async () => {
+// A fresh app per test starts with empty rate limit counters.
+beforeEach(async () => {
+  await db.user.deleteMany();
   app = await startApp({ db });
 });
 
-beforeEach(async () => {
-  await db.user.deleteMany();
+afterEach(async () => {
+  await app.close();
 });
 
 afterAll(async () => {
-  await app.close();
   await db.$disconnect();
 });
 
