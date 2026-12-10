@@ -31,9 +31,9 @@ The spec lists libraries not installed yet (React Hook Form, Recharts, Vitest, P
 - Use the glossary terms (§7) in code, API, database and UI keys.
 - Code, comments, docs and commits are in English. Portuguese appears only in `pt-BR.json` and `docs/CLEARPOCKET.pt-BR.md`; keep that file in step with spec changes.
 
-## Open decisions
+## Decisions
 
-ADR-001 (materialize recurring occurrences or compute them) and ADR-003 (session strategy) are not recorded. Ask before writing code that depends on either. The API already uses Express (ADR-002).
+ADRs are in `docs/adr/`: recurring occurrences are computed on the fly (001), the API uses Express (002), sessions are server-side with a CSRF token header (003). Check their open points before implementing the related slice.
 
 ## Git
 

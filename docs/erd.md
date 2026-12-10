@@ -146,10 +146,10 @@ ALTER TABLE recurring_rules ADD CONSTRAINT recurring_rules_due_day_check CHECK (
 
 The API validates the same rules with zod. The database constraints are the last line of defense if a bug lets bad data through.
 
-## Open points (ADR-001)
+## Recurrence (ADR-001)
 
-`RecurringRule` and its occurrences may change once ADR-001 (materialize occurrences or compute them on the fly) is decided:
+Occurrences are [computed on the fly](adr/001-recurring-occurrences.md), not stored. The schema does not support this fully yet:
 
+- **Exceptions** (`REC-04`): edits and skips need their own storage, keyed by rule and originally scheduled date.
+- **Posted occurrences** need that original date on the `Transaction`, so they are not counted twice.
 - **Meaning of `due_day`** depends on `frequency`: day of the month for monthly rules, weekday for weekly rules. Yearly rules also need a month, which can come from `start_date`.
-- **Idempotent generation**: if occurrences are materialized, a unique `(recurring_rule_id, date)` prevents duplicates when the generator runs twice.
-- **Skipping one occurrence** (REC-04) needs a way to remember the skip, otherwise regeneration brings the occurrence back. Options are a `skipped` status or a separate table.

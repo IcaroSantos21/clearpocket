@@ -156,7 +156,7 @@ These increase technical, security or regulatory complexity. The MVP must work p
 
 - `REC-01` Create recurring rules (income or expense) with frequency and due day.
 - `REC-02` Edit or end a rule.
-- `REC-03` The system generates planned occurrences from the rules.
+- `REC-03` The system generates planned occurrences from the rules (computed on the fly, see ADR-001).
 - `REC-04` Edit or skip a single occurrence without changing the rule.
 
 **Dashboard (DSH)**
@@ -321,7 +321,7 @@ RecurringRule
 - Index `Transaction` on `(userId, date)` and `(userId, status, date)`.
 - Every query filters by `userId` (isolation).
 - System categories have `key` (e.g. `FOOD`) and no `name`; user categories have `name` and no `key`.
-- Open decision: materialize occurrences in the database or compute them on the fly (see ADR-001).
+- Occurrences are computed on the fly, not materialized (see [ADR-001](adr/001-recurring-occurrences.md)).
 
 ---
 
@@ -423,7 +423,7 @@ clearpocket/
 ## 13. Security
 
 - Passwords hashed with argon2 (or bcrypt).
-- Session via JWT in an **httpOnly, Secure, SameSite** cookie, plus CSRF protection.
+- Server-side session identified by an **httpOnly, Secure, SameSite** cookie, plus a CSRF token header (see [ADR-003](adr/003-session-strategy.md)).
 - Authorization on every route, and every query scoped by `userId`.
 - Input validation on all endpoints (zod).
 - Rate limiting on login and registration.
@@ -537,9 +537,9 @@ Write a short ADR (context, decision, consequences) for each.
 
 | ADR | Decision | Notes |
 |---|---|---|
-| 001 | Materialize recurring occurrences or compute on the fly | Materializing makes editing a single occurrence easy; computing is simpler |
-| 002 | NestJS vs Express | NestJS fits a modular monolith; Express is lighter |
-| 003 | Session strategy | JWT in httpOnly cookie vs server-side session |
+| 001 | Materialize recurring occurrences or compute on the fly | [Compute on the fly](adr/001-recurring-occurrences.md) |
+| 002 | NestJS vs Express | [Express](adr/002-api-framework.md) |
+| 003 | Session strategy | [Server-side session with CSRF token header](adr/003-session-strategy.md) |
 | 004 | Money as integer cents | Already decided |
 | 005 | Dates as pure calendar dates | Already decided |
 | 006 | Backend returns codes, frontend translates | Already decided |
@@ -567,7 +567,7 @@ For the user research and MVP validation:
 - [ ] User stories with acceptance criteria for the 7 MVP requirements
 - [ ] ERD finalized
 - [ ] OpenAPI contract for the first slices
-- [ ] ADRs 001, 002 and 003 written
+- [x] ADRs 001, 002 and 003 written
 - [ ] i18n guide with key conventions
 - [ ] Design tokens defined in code
 - [ ] Repository created with monorepo structure and CI
