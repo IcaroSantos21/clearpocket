@@ -19,13 +19,15 @@ info:
     ## Authentication
 
     Sessions are stored on the server and identified by an `httpOnly`, `Secure`, `SameSite`
-    cookie holding an opaque id ([ADR-003](adr/003-session-strategy.md)).
+    cookie holding an opaque id ([ADR-003](adr/003-session-strategy.md)). The cookie is
+    `__Host-session` and the session lasts 30 days.
 
     ## CSRF
 
-    Every authenticated `POST`, `PUT`, `PATCH` and `DELETE` must also send a CSRF token in a
-    request header, or it fails with `403 FORBIDDEN`. The header name and the way the client
-    obtains the token are **not decided**, so no operation declares them yet.
+    Register, login and `GET /auth/me` return the session's CSRF token in the `X-CSRF-Token`
+    response header. Every authenticated `POST`, `PUT`, `PATCH` and `DELETE` must send it back in
+    the same request header, or it fails with `403 FORBIDDEN`. Register and login, which have no
+    session yet, accept only JSON and reject requests from another origin with `403`.
 
     ## Errors
 
@@ -59,8 +61,6 @@ info:
     Items marked **proposed** are not defined by the specification and can change.
     Still undecided:
 
-    - CSRF header name, token delivery, and CSRF protection for register and login.
-    - Session cookie name (`session` below is a placeholder), lifetime and renewal.
     - Rate limits for register and login.
     - Whether a category restricts the transaction `type` (for example `INCOME` on an expense).
     - How computed recurring occurrences appear in `GET /transactions`
@@ -90,7 +90,7 @@ paths:
       summary: Create an account and start a session
       description: |
         The email is stored in lowercase. The new user gets `locale` `en`, `currency` `BRL` and an
-        opening balance of 0. Starting the session here is **proposed**. Rate limited.
+        opening balance of 0. Rate limited.
       security: []
       requestBody:
         required: true
@@ -103,6 +103,7 @@ paths:
           description: Account created
           headers:
             Set-Cookie: { $ref: "#/components/headers/SessionCookie" }
+            X-CSRF-Token: { $ref: "#/components/headers/CsrfToken" }
           content:
             application/json:
               schema: { $ref: "#/components/schemas/User" }
@@ -494,8 +495,8 @@ components:
     sessionCookie:
       type: apiKey
       in: cookie
-      name: session
-      description: Opaque session id. The cookie name is not decided.
+      name: __Host-session
+      description: Opaque session id.
 
   parameters:
     Id:
@@ -505,6 +506,9 @@ components:
       schema: { type: string, format: uuid }
 
   headers:
+    CsrfToken:
+      description: Token to send back on authenticated writes.
+      schema: { type: string }
     SessionCookie:
       description: "Sets the session cookie with `HttpOnly`, `Secure` and `SameSite`."
       schema: { type: string }

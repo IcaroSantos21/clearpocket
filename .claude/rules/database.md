@@ -11,6 +11,6 @@ paths:
 - Follow the existing mapping: PascalCase models, `snake_case` tables and columns (`@map`, `@@map`), UUID v7 ids, `@db.Date` for calendar dates, `@db.Timestamptz(3)` for audit columns.
 - The CHECK constraints listed in `docs/erd.md` must be added by hand to the SQL of the migration that creates each table.
 - The client is generated into `src/generated/prisma` (not committed). Create it with `createPrismaClient` (`lib/prisma.ts`).
-- Only `users` has a migration so far. The other models in the schema still need theirs, so `prisma migrate dev` will offer to create them.
+- Only `users` and `sessions` have migrations so far. The other models in the schema still need theirs, so `prisma migrate dev` will offer to create them.
 - After editing: `pnpm --filter @clearpocket/api db:format`, then `pnpm db:validate`.
 - Never edit a migration that is already on `main`; add a new one.

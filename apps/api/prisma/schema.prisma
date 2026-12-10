@@ -33,12 +33,27 @@ model User {
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  sessions       Session[]
   categories     Category[]
   transactions   Transaction[]
   budgets        Budget[]
   recurringRules RecurringRule[]
 
   @@map("users")
+}
+
+/// Server-side session (ADR-003). `id` is the SHA-256 of the token held in the cookie.
+model Session {
+  id        String   @id @db.Char(64)
+  userId    String   @map("user_id") @db.Uuid
+  csrfToken String   @map("csrf_token")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
 }
 
 model Category {

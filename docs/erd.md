@@ -6,6 +6,7 @@ Source of truth: [`apps/api/prisma/schema.prisma`](../apps/api/prisma/schema.pri
 
 ```mermaid
 erDiagram
+    User ||--o{ Session : "logs in with"
     User |o--o{ Category : "owns (custom only)"
     User ||--o{ Transaction : has
     User ||--o{ Budget : sets
@@ -24,6 +25,14 @@ erDiagram
         int opening_balance_cents
         timestamptz created_at
         timestamptz updated_at
+    }
+
+    Session {
+        char64 id PK "SHA-256 of the cookie token"
+        uuid user_id FK
+        string csrf_token
+        timestamptz expires_at
+        timestamptz created_at
     }
 
     Category {
