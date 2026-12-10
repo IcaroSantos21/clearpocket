@@ -13,4 +13,4 @@ paths:
 - Thresholds live in shared constants (`ALERT_THRESHOLDS`, `INSIGHT_THRESHOLDS`).
 - Every authenticated route checks authorization and scopes by `userId`; auth endpoints are rate limited.
 - `@clearpocket/shared` is a devDependency on purpose: `tsdown` inlines it. Other runtime imports belong in `dependencies`.
-- Domain tests come from the numeric cases in spec §8. Vitest is not set up yet; setting it up includes replacing the placeholder `test` script.
+- Domain tests come from the numeric cases in spec §8. Tests are `*.test.ts` next to the code; database tests take their URL from `test/database-url.ts`.

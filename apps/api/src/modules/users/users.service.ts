@@ -1,0 +1,35 @@
+import { emailSchema, registerRequestSchema } from "@clearpocket/shared";
+import { Prisma } from "../../generated/prisma/client";
+import { AppError } from "../../lib/errors";
+import { hashPassword } from "../../lib/password";
+import type { Database } from "../../lib/prisma";
+
+/** What may leave this module. A new column stays private until it is listed here. */
+const publicUser = {
+  id: true,
+  email: true,
+  locale: true,
+  currency: true,
+  openingBalanceCents: true,
+} satisfies Prisma.UserSelect;
+
+const isUniqueViolation = (error: unknown) =>
+  error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
+
+export const createUser = async (db: Database, input: unknown) => {
+  const { email, password } = registerRequestSchema.parse(input);
+  const passwordHash = await hashPassword(password);
+
+  try {
+    return await db.user.create({ data: { email, passwordHash }, select: publicUser });
+  } catch (error) {
+    // The unique index decides, so concurrent registrations cannot both succeed.
+    if (isUniqueViolation(error)) {
+      throw new AppError(409, "EMAIL_ALREADY_USED", "Email already used");
+    }
+    throw error;
+  }
+};
+
+export const findUserByEmail = async (db: Database, email: string) =>
+  db.user.findUnique({ where: { email: emailSchema.parse(email) }, select: publicUser });

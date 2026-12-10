@@ -131,6 +131,9 @@ PostgreSQL does not create indexes for foreign keys automatically, so the ones t
 These go into a hand-written SQL step of the first migration that creates each table:
 
 ```sql
+-- users: emails are stored in lowercase, so the unique index ignores case
+ALTER TABLE users ADD CONSTRAINT users_email_lowercase_check CHECK (email = lower(email));
+
 -- categories: either a system category or a custom one, never both
 ALTER TABLE categories ADD CONSTRAINT categories_kind_check CHECK (
   (key IS NOT NULL AND name IS NULL AND user_id IS NULL)
