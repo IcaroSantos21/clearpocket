@@ -1,0 +1,800 @@
+openapi: 3.1.0
+
+info:
+  title: ClearPocket API
+  version: 0.1.0
+  description: |
+    Contract for Phase 1 (authentication and profile) and Phase 2 (categories and transactions).
+    Business rules are in `CLEARPOCKET.md`; decisions are in `adr/`.
+
+    ## Conventions
+
+    - Amounts are integers in cents. Transaction amounts are positive; the direction comes from `type`.
+    - Calendar dates are `YYYY-MM-DD`, with no time or timezone.
+    - The API never returns translated text. Clients translate `error.code` and category `key`.
+    - Request bodies and query strings with unknown fields are rejected (**proposed**).
+    - The owner of a record always comes from the session, never from the request.
+      A record that belongs to another user is reported as `404 NOT_FOUND` (**proposed**).
+
+    ## Authentication
+
+    Sessions are stored on the server and identified by an `httpOnly`, `Secure`, `SameSite`
+    cookie holding an opaque id ([ADR-003](adr/003-session-strategy.md)).
+
+    ## CSRF
+
+    Every authenticated `POST`, `PUT`, `PATCH` and `DELETE` must also send a CSRF token in a
+    request header, or it fails with `403 FORBIDDEN`. The header name and the way the client
+    obtains the token are **not decided**, so no operation declares them yet.
+
+    ## Errors
+
+    Every error uses the same body (schema `Error`). `message` is for developers.
+
+    | Status | `error.code` | When |
+    |---|---|---|
+    | 400 | `VALIDATION_ERROR` | Invalid body, query, path parameter or malformed JSON |
+    | 401 | `UNAUTHORIZED` | Missing or expired session |
+    | 401 | `INVALID_CREDENTIALS` | Login failed |
+    | 403 | `FORBIDDEN` | CSRF check failed, or the record is read-only |
+    | 404 | `NOT_FOUND` | Unknown route or record |
+    | 409 | `CONFLICT` | The request conflicts with the current state |
+    | 409 | `EMAIL_ALREADY_USED` | Registration with an existing email |
+    | 429 | `RATE_LIMITED` | Too many attempts (**proposed**: not in `ERROR_CODES` yet) |
+    | 500 | `INTERNAL_ERROR` | Unexpected failure |
+
+    For `VALIDATION_ERROR`, `details[]` lists one entry per problem. `field` is the dotted path
+    and `code` is the zod issue code (`invalid_type`, `too_small`, `too_big`, `invalid_format`,
+    `invalid_value`, `unrecognized_keys`), or `INVALID_JSON` for a body that cannot be parsed.
+
+    ## Pagination
+
+    Only `GET /transactions` is paginated (**proposed** limits and envelope). It accepts `page`
+    (from 1, default 1) and `pageSize` (1 to 100, default 20) and returns
+    `{ items, page, pageSize, total }`, where `total` counts every item matching the filters.
+    A page past the end returns an empty `items`.
+
+    ## Open decisions
+
+    Items marked **proposed** are not defined by the specification and can change.
+    Still undecided:
+
+    - CSRF header name, token delivery, and CSRF protection for register and login.
+    - Session cookie name (`session` below is a placeholder), lifetime and renewal.
+    - Rate limits for register and login.
+    - Whether a category restricts the transaction `type` (for example `INCOME` on an expense).
+    - How computed recurring occurrences appear in `GET /transactions`
+      ([ADR-001](adr/001-recurring-occurrences.md)). For now it lists stored transactions only.
+
+servers:
+  - url: /api/v1
+
+tags:
+  - name: Auth
+    description: Registration and sessions
+  - name: Profile
+    description: User settings
+  - name: Categories
+    description: System and custom categories
+  - name: Transactions
+    description: Income and expenses
+
+security:
+  - sessionCookie: []
+
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: register
+      summary: Create an account and start a session
+      description: |
+        The email is stored in lowercase. The new user gets `locale` `en`, `currency` `BRL` and an
+        opening balance of 0. Starting the session here is **proposed**. Rate limited.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RegisterRequest" }
+            example: { email: ana@example.com, password: correct-horse-battery }
+      responses:
+        "201":
+          description: Account created
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+              examples:
+                newUser: { $ref: "#/components/examples/NewUser" }
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid input
+                  details: [{ field: password, code: too_small }]
+        "409":
+          description: The email already has an account
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error: { code: EMAIL_ALREADY_USED, message: Email already used }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: login
+      summary: Start a session
+      description: The error does not say whether the email or the password was wrong. Rate limited.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LoginRequest" }
+            example: { email: ana@example.com, password: correct-horse-battery }
+      responses:
+        "200":
+          description: Logged in
+          headers:
+            Set-Cookie: { $ref: "#/components/headers/SessionCookie" }
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+              examples:
+                user: { $ref: "#/components/examples/User" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401":
+          description: Wrong email or password
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error: { code: INVALID_CREDENTIALS, message: Invalid credentials }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: End the session
+      description: Deletes the session on the server and clears the cookie. Requires the CSRF token.
+      responses:
+        "204":
+          description: Logged out
+          headers:
+            Set-Cookie:
+              description: Expires the session cookie.
+              schema: { type: string }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/CsrfFailed" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      operationId: getCurrentUser
+      summary: Get the current user
+      responses:
+        "200":
+          description: The current user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+              examples:
+                user: { $ref: "#/components/examples/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /me:
+    patch:
+      tags: [Profile]
+      operationId: updateProfile
+      summary: Update locale, currency or opening balance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateProfileRequest" }
+            example: { locale: pt-BR, openingBalanceCents: 120000 }
+      responses:
+        "200":
+          description: The updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+              examples:
+                user: { $ref: "#/components/examples/User" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/CsrfFailed" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /categories:
+    get:
+      tags: [Categories]
+      operationId: listCategories
+      summary: List system categories and the user's own
+      parameters:
+        - name: includeArchived
+          in: query
+          description: Also return archived categories (**proposed**).
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Categories, not paginated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Category" }
+              example:
+                items:
+                  - id: 0199a1b2-0000-7000-8000-000000000001
+                    key: FOOD
+                    name: null
+                    archivedAt: null
+                  - id: 0199a1b2-0000-7000-8000-000000000101
+                    key: null
+                    name: Pets
+                    archivedAt: null
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    post:
+      tags: [Categories]
+      operationId: createCategory
+      summary: Create a custom category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateCategoryRequest" }
+            example: { name: Pets }
+      responses:
+        "201":
+          description: Category created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+              examples:
+                custom: { $ref: "#/components/examples/CustomCategory" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/CsrfFailed" }
+        "409": { $ref: "#/components/responses/DuplicateCategory" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /categories/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Categories]
+      operationId: updateCategory
+      summary: Rename, archive or restore a custom category
+      description: |
+        System categories cannot be changed. There is no delete operation: categories are archived
+        with `archived: true`. Restoring with `archived: false` is **proposed**.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateCategoryRequest" }
+            examples:
+              rename:
+                value: { name: Pet care }
+              archive:
+                value: { archived: true }
+      responses:
+        "200":
+          description: The updated category
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Category" }
+              examples:
+                archived:
+                  value:
+                    id: 0199a1b2-0000-7000-8000-000000000101
+                    key: null
+                    name: Pets
+                    archivedAt: "2026-12-09T18:30:00.000Z"
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403":
+          description: CSRF check failed, or the category is a system category
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error: { code: FORBIDDEN, message: System categories cannot be changed }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/DuplicateCategory" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /transactions:
+    get:
+      tags: [Transactions]
+      operationId: listTransactions
+      summary: List transactions with filters and pagination
+      description: |
+        Filters are combined with AND. Ordered by `date` descending; ties are broken by creation
+        time, newest first (**proposed**).
+      parameters:
+        - name: from
+          in: query
+          description: First date included (**proposed** name).
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          description: Last date included (**proposed** name). Must not be before `from`.
+          schema: { type: string, format: date }
+        - name: categoryId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: type
+          in: query
+          schema: { $ref: "#/components/schemas/TransactionType" }
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/TransactionStatus" }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        "200":
+          description: One page of transactions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TransactionPage" }
+              example:
+                items:
+                  - id: 0199a1b2-0000-7000-8000-000000000201
+                    categoryId: 0199a1b2-0000-7000-8000-000000000001
+                    type: expense
+                    status: posted
+                    amountCents: 4590
+                    date: "2026-12-08"
+                    description: Lunch
+                    recurringRuleId: null
+                page: 1
+                pageSize: 20
+                total: 1
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    post:
+      tags: [Transactions]
+      operationId: createTransaction
+      summary: Create a transaction
+      description: |
+        `categoryId` must be a system category or one of the user's own, otherwise `404`.
+        An archived category is rejected with `409` (**proposed**).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateTransactionRequest" }
+            example:
+              type: expense
+              status: planned
+              amountCents: 150000
+              date: "2027-01-05"
+              categoryId: 0199a1b2-0000-7000-8000-000000000003
+              description: Rent
+      responses:
+        "201":
+          description: Transaction created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+              examples:
+                planned: { $ref: "#/components/examples/PlannedTransaction" }
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid input
+                  details: [{ field: amountCents, code: too_small }]
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/CsrfFailed" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ArchivedCategory" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /transactions/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [Transactions]
+      operationId: getTransaction
+      summary: Get one transaction
+      responses:
+        "200":
+          description: The transaction
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+              examples:
+                planned: { $ref: "#/components/examples/PlannedTransaction" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    patch:
+      tags: [Transactions]
+      operationId: updateTransaction
+      summary: Update a transaction
+      description: |
+        Only the fields sent are changed. Changing `categoryId` follows the rules of creation; a
+        transaction already in an archived category can still be edited (**proposed**).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateTransactionRequest" }
+            example: { status: posted }
+      responses:
+        "200":
+          description: The updated transaction
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+              examples:
+                posted:
+                  value:
+                    id: 0199a1b2-0000-7000-8000-000000000202
+                    categoryId: 0199a1b2-0000-7000-8000-000000000003
+                    type: expense
+                    status: posted
+                    amountCents: 150000
+                    date: "2027-01-05"
+                    description: Rent
+                    recurringRuleId: null
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/CsrfFailed" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/ArchivedCategory" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    delete:
+      tags: [Transactions]
+      operationId: deleteTransaction
+      summary: Delete a transaction
+      responses:
+        "204":
+          description: Deleted
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "403": { $ref: "#/components/responses/CsrfFailed" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+      description: Opaque session id. The cookie name is not decided.
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+
+  headers:
+    SessionCookie:
+      description: "Sets the session cookie with `HttpOnly`, `Secure` and `SameSite`."
+      schema: { type: string }
+
+  schemas:
+    Email:
+      type: string
+      format: email
+      maxLength: 254
+    Password:
+      type: string
+      description: Length limits are **proposed**.
+      minLength: 8
+      maxLength: 128
+    Locale:
+      type: string
+      enum: [en, pt-BR]
+    OpeningBalance:
+      type: integer
+      description: In cents. Accepting negative values is **proposed**.
+      minimum: -2147483647
+      maximum: 2147483647
+    AmountCents:
+      type: integer
+      minimum: 1
+      maximum: 2147483647
+    CategoryName:
+      type: string
+      description: Surrounding spaces are trimmed. The length limit is **proposed**.
+      minLength: 1
+      maxLength: 50
+    Description:
+      type: string
+      description: The length limit is **proposed**.
+      maxLength: 200
+    TransactionType:
+      type: string
+      enum: [income, expense]
+    TransactionStatus:
+      type: string
+      enum: [planned, posted]
+
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { $ref: "#/components/schemas/Email" }
+        password: { $ref: "#/components/schemas/Password" }
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { $ref: "#/components/schemas/Email" }
+        password:
+          type: string
+          minLength: 1
+          maxLength: 128
+    User:
+      type: object
+      required: [id, email, locale, currency, openingBalanceCents]
+      properties:
+        id: { type: string, format: uuid }
+        email: { $ref: "#/components/schemas/Email" }
+        locale: { $ref: "#/components/schemas/Locale" }
+        currency: { type: string, pattern: "^[A-Z]{3}$" }
+        openingBalanceCents: { $ref: "#/components/schemas/OpeningBalance" }
+    UpdateProfileRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        locale: { $ref: "#/components/schemas/Locale" }
+        currency:
+          type: string
+          description: ISO 4217 code.
+          pattern: "^[A-Z]{3}$"
+        openingBalanceCents: { $ref: "#/components/schemas/OpeningBalance" }
+
+    Category:
+      type: object
+      description: System categories have a `key` and no `name`; custom ones the opposite.
+      required: [id, key, name, archivedAt]
+      properties:
+        id: { type: string, format: uuid }
+        key:
+          type: [string, "null"]
+          enum: [FOOD, TRANSPORT, HOUSING, HEALTH, LEISURE, EDUCATION, INCOME, OTHER, null]
+        name: { type: [string, "null"] }
+        archivedAt: { type: [string, "null"], format: date-time }
+    CreateCategoryRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { $ref: "#/components/schemas/CategoryName" }
+    UpdateCategoryRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { $ref: "#/components/schemas/CategoryName" }
+        archived: { type: boolean }
+
+    Transaction:
+      type: object
+      required:
+        - id
+        - categoryId
+        - type
+        - status
+        - amountCents
+        - date
+        - description
+        - recurringRuleId
+      properties:
+        id: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/TransactionType" }
+        status: { $ref: "#/components/schemas/TransactionStatus" }
+        amountCents: { $ref: "#/components/schemas/AmountCents" }
+        date: { type: string, format: date }
+        description: { $ref: "#/components/schemas/Description" }
+        recurringRuleId:
+          type: [string, "null"]
+          format: uuid
+          description: Set by the server for transactions that come from a recurring rule.
+    CreateTransactionRequest:
+      type: object
+      additionalProperties: false
+      required: [type, status, amountCents, date, categoryId]
+      properties:
+        type: { $ref: "#/components/schemas/TransactionType" }
+        status: { $ref: "#/components/schemas/TransactionStatus" }
+        amountCents: { $ref: "#/components/schemas/AmountCents" }
+        date: { type: string, format: date }
+        categoryId: { type: string, format: uuid }
+        description:
+          $ref: "#/components/schemas/Description"
+          default: ""
+    UpdateTransactionRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        type: { $ref: "#/components/schemas/TransactionType" }
+        status: { $ref: "#/components/schemas/TransactionStatus" }
+        amountCents: { $ref: "#/components/schemas/AmountCents" }
+        date: { type: string, format: date }
+        categoryId: { type: string, format: uuid }
+        description: { $ref: "#/components/schemas/Description" }
+    TransactionPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Transaction" }
+        page: { type: integer, minimum: 1 }
+        pageSize: { type: integer, minimum: 1, maximum: 100 }
+        total: { type: integer, minimum: 0 }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - UNAUTHORIZED
+                - FORBIDDEN
+                - NOT_FOUND
+                - CONFLICT
+                - INTERNAL_ERROR
+                - EMAIL_ALREADY_USED
+                - INVALID_CREDENTIALS
+                - RATE_LIMITED
+            message: { type: string }
+            details:
+              type: array
+              items:
+                type: object
+                required: [code]
+                properties:
+                  field: { type: string }
+                  code: { type: string }
+
+  responses:
+    ValidationError:
+      description: Invalid input
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          examples:
+            invalidField:
+              value:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid input
+                  details: [{ field: id, code: invalid_format }]
+            malformedJson:
+              value:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Malformed JSON
+                  details: [{ code: INVALID_JSON }]
+    Unauthorized:
+      description: Missing or expired session
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: UNAUTHORIZED, message: Authentication required }
+    CsrfFailed:
+      description: Missing or invalid CSRF token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: FORBIDDEN, message: Invalid CSRF token }
+    NotFound:
+      description: The record does not exist or belongs to another user
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: NOT_FOUND, message: Resource not found }
+    DuplicateCategory:
+      description: The user already has a category with this name
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: CONFLICT, message: Category name already used }
+    ArchivedCategory:
+      description: The category is archived
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: CONFLICT, message: Category is archived }
+    RateLimited:
+      description: Too many attempts
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: RATE_LIMITED, message: Too many requests }
+    InternalError:
+      description: Unexpected failure
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example:
+            error: { code: INTERNAL_ERROR, message: Internal server error }
+
+  examples:
+    NewUser:
+      value:
+        id: 0199a1b2-0000-7000-8000-00000000a001
+        email: ana@example.com
+        locale: en
+        currency: BRL
+        openingBalanceCents: 0
+    User:
+      value:
+        id: 0199a1b2-0000-7000-8000-00000000a001
+        email: ana@example.com
+        locale: pt-BR
+        currency: BRL
+        openingBalanceCents: 120000
+    CustomCategory:
+      value:
+        id: 0199a1b2-0000-7000-8000-000000000101
+        key: null
+        name: Pets
+        archivedAt: null
+    PlannedTransaction:
+      value:
+        id: 0199a1b2-0000-7000-8000-000000000202
+        categoryId: 0199a1b2-0000-7000-8000-000000000003
+        type: expense
+        status: planned
+        amountCents: 150000
+        date: "2027-01-05"
+        description: Rent
+        recurringRuleId: null
