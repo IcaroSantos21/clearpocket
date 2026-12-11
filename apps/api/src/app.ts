@@ -9,6 +9,7 @@ import { notFound } from "./middleware/not-found";
 import { createAuthRouter } from "./modules/auth/auth.routes";
 import { createCategoriesRouter } from "./modules/categories/categories.routes";
 import { healthRouter } from "./modules/health/health.routes";
+import { createTransactionsRouter } from "./modules/transactions/transactions.routes";
 import { createProfileRouter } from "./modules/users/users.routes";
 
 export interface AppDependencies {
@@ -34,6 +35,7 @@ export const createApp = ({ db, logger = defaultLogger }: AppDependencies) => {
   api.use("/auth", createAuthRouter(db));
   api.use("/me", createProfileRouter(db));
   api.use("/categories", createCategoriesRouter(db));
+  api.use("/transactions", createTransactionsRouter(db));
   app.use("/api/v1", api);
 
   app.use(notFound);

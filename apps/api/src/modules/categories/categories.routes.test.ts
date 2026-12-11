@@ -148,6 +148,7 @@ describe("validation", () => {
   it.each([
     ["an empty name", { name: "   " }, "name"],
     ["a long name", { name: "a".repeat(51) }, "name"],
+    ["a control character", { name: "a\u0000b" }, "name"],
     ["an unknown field", { name: "Pets", userId: "x" }, ""],
   ])("rejects %s", async (_case, body, field) => {
     const response = await call("POST", "/categories", { ...users.ana, body });
@@ -166,6 +167,11 @@ describe("validation", () => {
     const response = await call(method, path, { ...users.ana, body });
 
     expect(response.status).toBe(400);
-    expect(await response.json()).toMatchObject({ error: { code: "VALIDATION_ERROR" } });
+    const { error } = (await response.json()) as {
+      error: { code: string; details: { code: string }[] };
+    };
+    expect(error.code).toBe("VALIDATION_ERROR");
+    // Only the codes the API contract lists.
+    expect(error.details.map((detail) => detail.code)).not.toContain("custom");
   });
 });

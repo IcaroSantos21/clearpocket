@@ -19,6 +19,11 @@ const protectedRoutes = [
   ["GET", "/categories"],
   ["POST", "/categories"],
   ["PATCH", "/categories/0199a1b2-0000-7000-8000-000000000001"],
+  ["GET", "/transactions"],
+  ["POST", "/transactions"],
+  ["GET", "/transactions/0199a1b2-0000-7000-8000-000000000001"],
+  ["PATCH", "/transactions/0199a1b2-0000-7000-8000-000000000001"],
+  ["DELETE", "/transactions/0199a1b2-0000-7000-8000-000000000001"],
 ] as const;
 
 beforeEach(async () => {
