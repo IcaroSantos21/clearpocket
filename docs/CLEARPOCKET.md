@@ -449,52 +449,51 @@ clearpocket/
 
 ### 15.1 Palette
 
+The app is dark everywhere, with the dark version of the logo.
+
 | Role | Hex | Usage |
 |---|---|---|
-| **Background** | `#FAF3E1` | Page background |
-| **Surface** | `#F5E7C6` | Cards, panels, inputs, table headers |
-| **Accent** | `#FA8112` | Primary buttons, active states, highlights, chart main series |
-| **Text / Dark** | `#222222` | Body text, headings, icons, borders |
+| **Background** | `#24211D` | App panel, over a dark gradient backdrop |
+| **Surface** | `#2F2B25` | Cards, panels, dialogs |
+| **Accent** | `#FA8112` | Primary buttons, active menu item, highlights, chart main series |
+| **Text** | `#FAF3E1` | Body text, headings, icons |
 
 ### 15.2 CSS tokens
 
 ```css
 :root {
-  --color-bg: #FAF3E1;
-  --color-surface: #F5E7C6;
+  --color-bg: #24211D;
+  --color-surface: #2F2B25;         /* cards, panels, dialogs */
+  --color-field: #3A352E;           /* inputs */
+  --color-text: #FAF3E1;
+  --color-text-muted: #C9C0AB;      /* secondary text */
+  --color-border: #453F36;          /* decorative dividers only */
+  --color-border-strong: #9A8F77;   /* borders of form controls */
+
   --color-accent: #FA8112;
-  --color-text: #222222;
-
-  /* Derived (suggested) */
-  --color-text-muted: #5C5648;      /* secondary text */
-  --color-border: #E3D4AE;          /* subtle borders on surface */
-  --color-accent-hover: #E07000;    /* hover for primary buttons */
+  --color-accent-hover: #FF9A33;
   --color-on-accent: #222222;       /* text on top of accent */
+  --color-accent-text: #FF9A33;     /* orange used as text or links */
 
-  /* Semantic (suggested additions, not part of the base palette) */
-  --color-positive: #2F7D4F;        /* income, positive balance */
-  --color-negative: #B3261E;        /* expenses, negative balance, errors */
-  --color-warning: #FA8112;         /* reuse accent for warnings */
+  --color-positive: #8FD6A8;        /* income, positive balance */
+  --color-negative: #FFB4AB;        /* expenses, negative balance, errors */
 }
 ```
 
 ### 15.3 Accessibility notes (important)
 
-- `#222222` on `#FAF3E1` or `#F5E7C6` has excellent contrast (about 14:1 and 12:1). Use it for all text.
-- `#FA8112` on `#FAF3E1` has **low contrast** (about 2.3:1). **Do not** use orange for body text or small text on the light background. Use it for large elements, fills and icons.
-- On orange buttons, use **dark text** (`#222222`, about 6.6:1), not white.
+- Text pairs must reach WCAG AA; `pnpm contrast:check` verifies them.
+- On orange fills, use **dark text** (`#222222`), not white or cream.
 - Never rely on color alone for meaning: pair positive/negative with a sign (+/−) and an icon or label.
-- Keep a visible focus ring (e.g. 2 px `#222222` outline with an offset).
-- Verify the final pairs with a contrast checker before shipping.
+- Keep a visible focus ring (2 px outline in the text color, with an offset).
 
 ### 15.4 Visual direction
 
 - Warm, calm, friendly: finance without the intimidating corporate look.
-- Generous spacing, rounded corners (8 to 12 px), soft or no shadows, borders over shadows.
+- A rounded app panel with a sidebar (logo, account, menu) and content in a grid of rounded cards (20 px), with borders over shadows inside it.
 - Typography: one readable sans-serif (e.g. Inter or DM Sans), tabular numbers for money (`font-variant-numeric: tabular-nums`).
 - Large, prominent safe-to-spend number on the dashboard as the main focus.
 - Negative values in `--color-negative` with an explicit minus sign.
-- The screens before login (login and sign up) are always dark, using the `--dark-*` tokens, with the dark version of the logo and orange as the accent.
 
 ### 15.5 Key components
 
@@ -505,11 +504,12 @@ Button (primary, secondary, ghost) · Card · Input / Select / DatePicker / Mone
 1. Login / Sign up
 2. Dashboard (safe-to-spend, summary, upcoming bills, charts, alerts)
 3. Transactions (list, filters, create/edit modal)
-4. Budgets (per category, month selector)
-5. Recurring items
-6. Projection (chart, first negative date, assumptions)
-7. Insights
-8. Settings (language, currency, opening balance, account deletion)
+4. Categories (system list; create, rename, archive and restore your own)
+5. Budgets (per category, month selector)
+6. Recurring items
+7. Projection (chart, first negative date, assumptions)
+8. Insights
+9. Settings (language, currency, opening balance, account deletion)
 
 ---
 

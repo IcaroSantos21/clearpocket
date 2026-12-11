@@ -5,15 +5,22 @@
 }
 
 html {
-  color-scheme: light;
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
-  background: var(--color-bg);
+  min-height: 100vh;
+  background: linear-gradient(135deg, var(--color-backdrop) 0%, var(--color-backdrop-glow) 100%)
+    fixed;
   color: var(--color-text);
   font-family: var(--font-sans);
   line-height: 1.5;
+}
+
+/* Keeps the margins of the app panel inside the page, with no extra scroll. */
+#root {
+  display: flow-root;
 }
 
 h1,
@@ -29,6 +36,15 @@ a {
 :focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .num {

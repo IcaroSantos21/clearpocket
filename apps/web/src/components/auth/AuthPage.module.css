@@ -1,22 +1,10 @@
-/* The screens before login are always dark: the app tokens are remapped here only. */
 .page {
-  --color-bg: var(--dark-bg);
-  --color-surface: var(--dark-surface);
-  --color-field: var(--dark-field);
-  --color-text: var(--dark-text);
-  --color-text-muted: var(--dark-text-muted);
-  --color-border-strong: var(--dark-border-strong);
-  --color-accent-text: var(--dark-accent-text);
-  --color-negative: var(--dark-negative);
-  --focus-ring: 2px solid var(--dark-text);
-
   display: grid;
   place-items: center;
   min-height: 100vh;
   padding: var(--space-6) var(--space-4);
-  background: linear-gradient(135deg, var(--dark-backdrop) 0%, var(--dark-backdrop-glow) 100%);
+  background: linear-gradient(135deg, var(--color-backdrop) 0%, var(--color-backdrop-glow) 100%);
   color: var(--color-text);
-  color-scheme: dark;
 }
 
 .panel {
@@ -25,12 +13,12 @@
   width: min(100%, 68rem);
   min-height: 40rem;
   overflow: hidden;
-  border-radius: 28px;
+  border-radius: var(--radius-xl);
   background-color: var(--color-bg);
   /* Dot grid behind the art, fading out before it reaches the form. */
   background-image:
     linear-gradient(90deg, transparent 40%, var(--color-bg) 66%),
-    radial-gradient(var(--dark-dot) 1.5px, transparent 1.5px);
+    radial-gradient(var(--color-dot) 1.5px, transparent 1.5px);
   background-size:
     100% 100%,
     18px 18px;

@@ -452,52 +452,51 @@ clearpocket/
 
 ### 15.1 Paleta
 
+O app é escuro em todas as telas, com a versão escura da logo.
+
 | Papel | Hex | Uso |
 |---|---|---|
-| **Fundo** | `#FAF3E1` | Fundo da página |
-| **Superfície** | `#F5E7C6` | Cards, painéis, inputs, cabeçalhos de tabela |
-| **Destaque** | `#FA8112` | Botões primários, estados ativos, realces, série principal dos gráficos |
-| **Texto / Escuro** | `#222222` | Texto, títulos, ícones, bordas |
+| **Fundo** | `#24211D` | Painel do app, sobre um degradê escuro |
+| **Superfície** | `#2F2B25` | Cards, painéis, diálogos |
+| **Destaque** | `#FA8112` | Botões primários, item ativo do menu, realces, série principal dos gráficos |
+| **Texto** | `#FAF3E1` | Texto, títulos, ícones |
 
 ### 15.2 Tokens CSS
 
 ```css
 :root {
-  --color-bg: #FAF3E1;
-  --color-surface: #F5E7C6;
+  --color-bg: #24211D;
+  --color-surface: #2F2B25;         /* cards, painéis, diálogos */
+  --color-field: #3A352E;           /* inputs */
+  --color-text: #FAF3E1;
+  --color-text-muted: #C9C0AB;      /* texto secundário */
+  --color-border: #453F36;          /* apenas divisórias decorativas */
+  --color-border-strong: #9A8F77;   /* bordas dos controles de formulário */
+
   --color-accent: #FA8112;
-  --color-text: #222222;
-
-  /* Derivadas (sugestão) */
-  --color-text-muted: #5C5648;      /* texto secundário */
-  --color-border: #E3D4AE;          /* bordas sutis sobre a superfície */
-  --color-accent-hover: #E07000;    /* hover dos botões primários */
+  --color-accent-hover: #FF9A33;
   --color-on-accent: #222222;       /* texto sobre o destaque */
+  --color-accent-text: #FF9A33;     /* laranja usado como texto ou link */
 
-  /* Semânticas (sugestão, fora da paleta base) */
-  --color-positive: #2F7D4F;        /* receitas, saldo positivo */
-  --color-negative: #B3261E;        /* despesas, saldo negativo, erros */
-  --color-warning: #FA8112;         /* reaproveita o destaque para avisos */
+  --color-positive: #8FD6A8;        /* receitas, saldo positivo */
+  --color-negative: #FFB4AB;        /* despesas, saldo negativo, erros */
 }
 ```
 
 ### 15.3 Acessibilidade (importante)
 
-- `#222222` sobre `#FAF3E1` ou `#F5E7C6` tem excelente contraste (cerca de 14:1 e 12:1). Use em todo texto.
-- `#FA8112` sobre `#FAF3E1` tem **contraste baixo** (cerca de 2,3:1). **Não use** laranja em texto corrido ou pequeno sobre o fundo claro. Use em elementos grandes, preenchimentos e ícones.
-- Em botões laranja, use **texto escuro** (`#222222`, cerca de 6,6:1), não branco.
+- Os pares de texto precisam atingir o WCAG AA; `pnpm contrast:check` verifica isso.
+- Sobre preenchimentos laranja, use **texto escuro** (`#222222`), não branco nem creme.
 - Nunca dependa só da cor para transmitir significado: combine positivo/negativo com sinal (+/−) e ícone ou rótulo.
-- Mantenha um anel de foco visível (ex.: contorno de 2 px `#222222` com offset).
-- Confira os pares finais em um verificador de contraste antes de publicar.
+- Mantenha um anel de foco visível (contorno de 2 px na cor do texto, com offset).
 
 ### 15.4 Direção visual
 
 - Quente, calma e amigável: finanças sem aquele visual corporativo intimidador.
-- Espaçamento generoso, cantos arredondados (8 a 12 px), sombras suaves ou nenhuma, bordas no lugar de sombras.
+- Um painel arredondado com barra lateral (logo, conta, menu) e conteúdo em uma grade de cards arredondados (20 px), com bordas no lugar de sombras dentro dele.
 - Tipografia: uma sans-serif legível (ex.: Inter ou DM Sans), com números tabulares para dinheiro (`font-variant-numeric: tabular-nums`).
 - Safe-to-spend grande e em destaque no dashboard, como foco principal.
 - Valores negativos em `--color-negative` com sinal de menos explícito.
-- As telas anteriores ao login (login e cadastro) são sempre escuras, com os tokens `--dark-*`, a versão escura da logo e o laranja como destaque.
 
 ### 15.5 Componentes principais
 
@@ -508,11 +507,12 @@ Button (primário, secundário, ghost) · Card · Input / Select / DatePicker / 
 1. Login / Cadastro
 2. Dashboard (safe-to-spend, resumo, contas a vencer, gráficos, alertas)
 3. Transações (lista, filtros, modal de criar/editar)
-4. Orçamentos (por categoria, seletor de mês)
-5. Recorrências
-6. Projeção (gráfico, primeira data negativa, premissas)
-7. Insights
-8. Configurações (idioma, moeda, saldo inicial, exclusão de conta)
+4. Categorias (lista do sistema; criar, renomear, arquivar e restaurar as próprias)
+5. Orçamentos (por categoria, seletor de mês)
+6. Recorrências
+7. Projeção (gráfico, primeira data negativa, premissas)
+8. Insights
+9. Configurações (idioma, moeda, saldo inicial, exclusão de conta)
 
 ---
 
