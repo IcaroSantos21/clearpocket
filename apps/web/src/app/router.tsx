@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, type RouteObject } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout";
 import { BudgetsPage } from "../pages/BudgetsPage";
 import { DashboardPage } from "../pages/DashboardPage";
@@ -12,7 +12,7 @@ import { SignUpPage } from "../pages/SignUpPage";
 import { TransactionsPage } from "../pages/TransactionsPage";
 import { DesignPage } from "../pages/DesignPage";
 
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
   { path: "/login", Component: LoginPage },
   { path: "/signup", Component: SignUpPage },
   {
@@ -30,4 +30,6 @@ export const router = createBrowserRouter([
     ],
   },
   { path: "*", Component: NotFoundPage },
-]);
+];
+
+export const router = createBrowserRouter(routes);

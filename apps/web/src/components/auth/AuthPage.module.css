@@ -1,0 +1,24 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  width: min(100%, 26rem);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.alert {
+  margin: 0;
+  padding: var(--space-3);
+  border: 2px solid var(--color-negative);
+  border-radius: var(--radius-md);
+  color: var(--color-negative);
+  font-weight: 600;
+}

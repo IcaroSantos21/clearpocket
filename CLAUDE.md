@@ -11,14 +11,14 @@ Spec: `docs/CLEARPOCKET.md` (business rules §8, API §10, security §13, testin
 - `packages/shared` (`@clearpocket/shared`): zod schemas, constants, error codes. Consumed as TypeScript source.
 - `scripts/`: repository checks, run directly by `node` (erasable TypeScript syntax only).
 
-The spec lists libraries not installed yet (React Hook Form, Recharts, Playwright). Add them only when the task needs them.
+The spec lists libraries not installed yet (Recharts, Playwright). Add them only when the task needs them.
 
 ## Commands (from the repo root)
 
 - `pnpm dev`: API on :3000 and web on :5173 (`/api` is proxied). `pnpm db:up` starts PostgreSQL (dev :5432, test :5433).
 - `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm build`
 - `pnpm i18n:check`, `pnpm contrast:check`, `pnpm db:validate`
-- `pnpm test` runs Vitest in `apps/api` and needs the test database (`pnpm db:up`). `web` and `shared` still only echo: never report them as tested.
+- `pnpm test` runs Vitest in `apps/api` (needs the test database, `pnpm db:up`) and `apps/web` (jsdom and Testing Library). `shared` still only echoes: never report it as tested.
 - `pnpm --filter @clearpocket/api db:migrate` applies pending migrations; `db:generate` rebuilds the Prisma client (also runs on install).
 - `/ci-check` runs what CI runs.
 
