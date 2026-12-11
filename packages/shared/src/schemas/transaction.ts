@@ -36,3 +36,32 @@ export const updateTransactionRequestSchema = z
   .superRefine(requireChanges);
 
 export type UpdateTransactionRequest = z.infer<typeof updateTransactionRequestSchema>;
+
+export const DEFAULT_PAGE_SIZE = 20;
+export const MAX_PAGE_SIZE = 100;
+/** Far beyond any real list, and keeps the database offset in range. */
+const MAX_PAGE = 1_000_000;
+
+/** Query strings arrive as text, so the numbers are converted. */
+export const listTransactionsQuerySchema = z
+  .strictObject({
+    from: isoDateSchema.optional(),
+    to: isoDateSchema.optional(),
+    categoryId: z.uuid().optional(),
+    type: transactionTypeSchema.optional(),
+    status: transactionStatusSchema.optional(),
+    page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
+    pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+  })
+  .superRefine(({ from, to }, context) => {
+    // Both ends are inclusive, so the same day is a valid period.
+    if (from && to && to < from) {
+      context.addIssue({
+        code: "too_small",
+        origin: "string",
+        minimum: 0,
+        path: ["to"],
+        message: "`to` must not be before `from`",
+      });
+    }
+  });

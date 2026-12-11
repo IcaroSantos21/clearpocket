@@ -1,5 +1,6 @@
 import {
   createTransactionRequestSchema,
+  listTransactionsQuerySchema,
   updateTransactionRequestSchema,
 } from "@clearpocket/shared";
 import type { Prisma } from "../../generated/prisma/client";
@@ -43,6 +44,35 @@ const findOwn = async (db: Database, userId: string, id: string) => {
   });
   if (!row) throw notFound();
   return row;
+};
+
+export const listTransactions = async (db: Database, userId: string, query: unknown) => {
+  const { from, to, categoryId, type, status, page, pageSize } =
+    listTransactionsQuerySchema.parse(query);
+  const where: Prisma.TransactionWhereInput = {
+    userId,
+    categoryId,
+    type,
+    status,
+    date: { gte: from && toDate(from), lte: to && toDate(to) },
+  };
+
+  // One snapshot, so the total agrees with the page.
+  const [rows, total] = await db.$transaction(
+    [
+      db.transaction.findMany({
+        where,
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+        skip: (page - 1) * pageSize,
+        take: pageSize,
+        select: publicTransaction,
+      }),
+      db.transaction.count({ where }),
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
+
+  return { items: rows.map(toResponse), page, pageSize, total };
 };
 
 export const getTransaction = async (db: Database, userId: string, id: string) =>

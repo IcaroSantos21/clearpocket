@@ -6,12 +6,17 @@ import {
   createTransaction,
   deleteTransaction,
   getTransaction,
+  listTransactions,
   updateTransaction,
 } from "./transactions.service";
 
 export const createTransactionsRouter = (db: Database) => {
   const router = Router();
   router.use(requireSession(db));
+
+  router.get("/", async (req, res) => {
+    res.json(await listTransactions(db, res.locals.userId, req.query));
+  });
 
   router.post("/", async (req, res) => {
     res.status(201).json(await createTransaction(db, res.locals.userId, req.body));
