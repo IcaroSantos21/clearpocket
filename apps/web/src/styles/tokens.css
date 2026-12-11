@@ -1,41 +1,33 @@
 :root {
-  /* Brand palette */
-  --color-bg: #faf3e1;
-  --color-surface: #f5e7c6;
-  --color-accent: #fa8112;
-  --color-text: #222222;
+  /* Surfaces */
+  --color-backdrop: #0d0b09;
+  --color-backdrop-glow: #4a2c12;
+  --color-bg: #24211d;
+  --color-surface: #2f2b25;
+  --color-field: #3a352e; /* input background */
+  --color-dot: #4a453c; /* decorative grid */
 
-  /* Derived */
-  --color-text-muted: #5c5648;
-  --color-border: #e3d4ae; /* decorative dividers only */
-  --color-border-strong: #8a7f66; /* borders of form controls (>= 3:1) */
-  --color-field: #fffdf6; /* input background */
-  --color-accent-hover: #e07000;
+  /* Text and borders */
+  --color-text: #faf3e1;
+  --color-text-muted: #c9c0ab;
+  --color-border: #453f36; /* decorative dividers only */
+  --color-border-strong: #9a8f77; /* borders of form controls (>= 3:1) */
+
+  /* Brand orange */
+  --color-accent: #fa8112;
+  --color-accent-hover: #ff9a33;
   --color-on-accent: #222222;
-  --color-accent-text: #a64f00; /* orange used as text or links */
+  --color-accent-text: #ff9a33; /* orange used as text or links */
 
   /* Semantic */
-  --color-positive: #2a7048;
-  --color-positive-bg: #dcebd9;
-  --color-positive-on-bg: #1f5a38;
-  --color-negative: #b3261e;
-  --color-negative-bg: #f6d9d5;
-  --color-negative-on-bg: #8f1d17;
-  --color-warning-bg: #fde0bf;
-  --color-warning-on-bg: #222222;
-
-  /* Screens before login (always dark) */
-  --dark-backdrop: #0d0b09;
-  --dark-backdrop-glow: #4a2c12;
-  --dark-bg: #24211d;
-  --dark-surface: #2f2b25;
-  --dark-field: #3a352e;
-  --dark-text: #faf3e1;
-  --dark-text-muted: #c9c0ab;
-  --dark-border-strong: #9a8f77;
-  --dark-accent-text: #ff9a33;
-  --dark-negative: #ffb4ab;
-  --dark-dot: #4a453c;
+  --color-positive: #8fd6a8;
+  --color-positive-bg: #1f3d2b;
+  --color-positive-on-bg: #b5e8c6;
+  --color-negative: #ffb4ab;
+  --color-negative-bg: #4a1f1b;
+  --color-negative-on-bg: #ffd2cc;
+  --color-warning-bg: #4a3115;
+  --color-warning-on-bg: #ffd9ae;
 
   /* Focus */
   --focus-ring: 2px solid var(--color-text);
@@ -44,6 +36,8 @@
   /* Shape and spacing */
   --radius-sm: 8px;
   --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;

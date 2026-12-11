@@ -1,0 +1,163 @@
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.filters input,
+.filters select {
+  padding-inline: var(--space-2);
+}
+
+.clear {
+  justify-self: start;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.delete {
+  margin-right: auto;
+  color: var(--color-negative);
+}
+
+.confirm p {
+  font-weight: 600;
+}
+
+.alert {
+  margin: 0;
+  padding: var(--space-3);
+  border: 2px solid var(--color-negative);
+  border-radius: var(--radius-md);
+  color: var(--color-negative);
+  font-weight: 600;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: var(--space-3) var(--space-2);
+  text-align: left;
+}
+
+.table th {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--color-border);
+}
+
+.table .amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.description {
+  overflow-wrap: anywhere;
+}
+
+.income {
+  color: var(--color-positive);
+  font-weight: 700;
+}
+
+.expense {
+  color: var(--color-negative);
+  font-weight: 700;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 800px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  /* Kept for screen readers; the cards speak for themselves on screen. */
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "description amount"
+      "category date"
+      "status edit";
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) 0;
+  }
+
+  .table td {
+    padding: 0;
+  }
+
+  .description {
+    grid-area: description;
+    font-weight: 600;
+  }
+
+  .table .amount {
+    grid-area: amount;
+  }
+
+  .category {
+    grid-area: category;
+    color: var(--color-text-muted);
+  }
+
+  .date {
+    grid-area: date;
+    justify-self: end;
+    color: var(--color-text-muted);
+  }
+
+  .status {
+    grid-area: status;
+  }
+
+  .edit {
+    grid-area: edit;
+    justify-self: end;
+  }
+}

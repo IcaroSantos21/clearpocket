@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from "react-router";
 import { GuestOnly, RequireAuth } from "../components/auth/RouteGuards";
 import { AppLayout } from "../components/layout/AppLayout";
 import { BudgetsPage } from "../pages/BudgetsPage";
+import { CategoriesPage } from "../pages/CategoriesPage";
 import { DashboardPage } from "../pages/DashboardPage";
 import { InsightsPage } from "../pages/InsightsPage";
 import { LoginPage } from "../pages/LoginPage";
@@ -31,6 +32,7 @@ export const routes: RouteObject[] = [
           { index: true, Component: DashboardPage },
           ...(import.meta.env.DEV ? [{ path: "design", Component: DesignPage }] : []),
           { path: "transactions", Component: TransactionsPage },
+          { path: "categories", Component: CategoriesPage },
           { path: "budgets", Component: BudgetsPage },
           { path: "recurring", Component: RecurringPage },
           { path: "projection", Component: ProjectionPage },
