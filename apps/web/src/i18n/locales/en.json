@@ -1,6 +1,7 @@
 {
   "common": {
-    "comingSoon": "Coming soon."
+    "comingSoon": "Coming soon.",
+    "retry": "Try again"
   },
   "nav": {
     "label": "Main navigation",
@@ -62,7 +63,11 @@
       "passwordTooShort_other": "Use at least {{count}} characters.",
       "passwordTooLong_one": "Use at most {{count}} character.",
       "passwordTooLong_other": "Use at most {{count}} characters."
-    }
+    },
+    "session": {
+      "checking": "Checking your session..."
+    },
+    "logout": "Log out"
   },
   "notFound": {
     "title": "Page not found"

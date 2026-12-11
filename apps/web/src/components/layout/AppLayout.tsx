@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { NavLink, Outlet } from "react-router";
+import { LogoutButton } from "../auth/LogoutButton";
 import { ApiStatus } from "../ApiStatus";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 
@@ -29,6 +30,9 @@ export function AppLayout() {
           ))}
         </ul>
       </nav>
+      <header>
+        <LogoutButton />
+      </header>
       <main>
         <Outlet />
       </main>

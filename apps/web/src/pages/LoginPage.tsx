@@ -1,17 +1,22 @@
 import { loginRequestSchema } from "@clearpocket/shared";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { AuthPage } from "../components/auth/AuthPage";
 import { CredentialsForm } from "../components/auth/CredentialsForm";
 import { login } from "../lib/auth-api";
+import { startSession } from "../lib/session";
 
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const mutation = useMutation({
     mutationFn: login,
-    onSuccess: () => navigate("/", { replace: true }),
+    onSuccess: (user) => {
+      startSession(queryClient, user);
+      return navigate("/", { replace: true });
+    },
   });
 
   return (
