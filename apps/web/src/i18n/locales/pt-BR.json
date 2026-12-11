@@ -12,24 +12,76 @@
     "insights": "Insights",
     "settings": "Configurações"
   },
-  "dashboard": { "title": "Painel" },
-  "transactions": { "title": "Transações" },
-  "budgets": { "title": "Orçamentos" },
-  "recurring": { "title": "Contas recorrentes" },
-  "projection": { "title": "Projeção" },
-  "insights": { "title": "Insights" },
+  "dashboard": {
+    "title": "Painel"
+  },
+  "transactions": {
+    "title": "Transações"
+  },
+  "budgets": {
+    "title": "Orçamentos"
+  },
+  "recurring": {
+    "title": "Contas recorrentes"
+  },
+  "projection": {
+    "title": "Projeção"
+  },
+  "insights": {
+    "title": "Insights"
+  },
   "settings": {
     "title": "Configurações",
-    "language": { "label": "Idioma" }
+    "language": {
+      "label": "Idioma"
+    }
   },
   "auth": {
-    "login": { "title": "Entrar" },
-    "signUp": { "title": "Criar conta" }
+    "login": {
+      "title": "Entrar",
+      "submit": "Entrar",
+      "signUpLink": "Criar uma conta"
+    },
+    "signUp": {
+      "title": "Cadastro",
+      "submit": "Criar conta",
+      "loginLink": "Já tenho uma conta"
+    },
+    "email": {
+      "label": "E-mail"
+    },
+    "password": {
+      "label": "Senha",
+      "hint_one": "Pelo menos {{count}} caractere.",
+      "hint_other": "Pelo menos {{count}} caracteres."
+    },
+    "errors": {
+      "email": "Digite um e-mail válido.",
+      "passwordRequired": "Digite sua senha.",
+      "passwordTooShort_one": "Use pelo menos {{count}} caractere.",
+      "passwordTooShort_other": "Use pelo menos {{count}} caracteres.",
+      "passwordTooLong_one": "Use no máximo {{count}} caractere.",
+      "passwordTooLong_other": "Use no máximo {{count}} caracteres."
+    }
   },
-  "notFound": { "title": "Página não encontrada" },
+  "notFound": {
+    "title": "Página não encontrada"
+  },
   "apiStatus": {
     "checking": "API: verificando...",
     "ok": "API: {{status}}",
     "unavailable": "API: indisponível"
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Confira as informações e tente de novo.",
+    "UNAUTHORIZED": "Sua sessão terminou. Entre novamente.",
+    "FORBIDDEN": "Esta ação não é permitida. Recarregue a página e tente de novo.",
+    "NOT_FOUND": "Não encontramos o que você pediu.",
+    "CONFLICT": "Isto conflita com dados existentes.",
+    "INTERNAL_ERROR": "Algo deu errado. Tente de novo.",
+    "EMAIL_ALREADY_USED": "Este e-mail já tem uma conta.",
+    "INVALID_CREDENTIALS": "E-mail ou senha incorretos.",
+    "RATE_LIMITED": "Muitas tentativas. Espere alguns minutos e tente de novo.",
+    "UNKNOWN_ERROR": "Algo deu errado. Tente de novo."
   }
 }

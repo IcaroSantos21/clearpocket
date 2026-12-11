@@ -12,24 +12,76 @@
     "insights": "Insights",
     "settings": "Settings"
   },
-  "dashboard": { "title": "Dashboard" },
-  "transactions": { "title": "Transactions" },
-  "budgets": { "title": "Budgets" },
-  "recurring": { "title": "Recurring items" },
-  "projection": { "title": "Projection" },
-  "insights": { "title": "Insights" },
+  "dashboard": {
+    "title": "Dashboard"
+  },
+  "transactions": {
+    "title": "Transactions"
+  },
+  "budgets": {
+    "title": "Budgets"
+  },
+  "recurring": {
+    "title": "Recurring items"
+  },
+  "projection": {
+    "title": "Projection"
+  },
+  "insights": {
+    "title": "Insights"
+  },
   "settings": {
     "title": "Settings",
-    "language": { "label": "Language" }
+    "language": {
+      "label": "Language"
+    }
   },
   "auth": {
-    "login": { "title": "Log in" },
-    "signUp": { "title": "Sign up" }
+    "login": {
+      "title": "Log in",
+      "submit": "Log in",
+      "signUpLink": "Create an account"
+    },
+    "signUp": {
+      "title": "Sign up",
+      "submit": "Create account",
+      "loginLink": "I already have an account"
+    },
+    "email": {
+      "label": "Email"
+    },
+    "password": {
+      "label": "Password",
+      "hint_one": "At least {{count}} character.",
+      "hint_other": "At least {{count}} characters."
+    },
+    "errors": {
+      "email": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "passwordTooShort_one": "Use at least {{count}} character.",
+      "passwordTooShort_other": "Use at least {{count}} characters.",
+      "passwordTooLong_one": "Use at most {{count}} character.",
+      "passwordTooLong_other": "Use at most {{count}} characters."
+    }
   },
-  "notFound": { "title": "Page not found" },
+  "notFound": {
+    "title": "Page not found"
+  },
   "apiStatus": {
     "checking": "API: checking...",
     "ok": "API: {{status}}",
     "unavailable": "API: unavailable"
+  },
+  "errors": {
+    "VALIDATION_ERROR": "Check the information and try again.",
+    "UNAUTHORIZED": "Your session has ended. Log in again.",
+    "FORBIDDEN": "This action is not allowed. Reload the page and try again.",
+    "NOT_FOUND": "We could not find what you asked for.",
+    "CONFLICT": "This conflicts with existing data.",
+    "INTERNAL_ERROR": "Something went wrong. Try again.",
+    "EMAIL_ALREADY_USED": "This email already has an account.",
+    "INVALID_CREDENTIALS": "Wrong email or password.",
+    "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
+    "UNKNOWN_ERROR": "Something went wrong. Try again."
   }
 }

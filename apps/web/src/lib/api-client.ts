@@ -23,11 +23,23 @@ export class ApiError extends Error {
   }
 }
 
+const CSRF_HEADER = "X-CSRF-Token";
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+// Kept in memory only. A reloaded page gets it back from GET /auth/me.
+let csrfToken: string | null = null;
+
+export const clearCsrfToken = () => {
+  csrfToken = null;
+};
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...init,
-    headers: { "Content-Type": "application/json", ...init.headers },
-  });
+  const headers = new Headers(init.headers);
+  headers.set("Content-Type", "application/json");
+  if (csrfToken && !SAFE_METHODS.has(init.method ?? "GET")) headers.set(CSRF_HEADER, csrfToken);
+
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  csrfToken = response.headers.get(CSRF_HEADER) ?? csrfToken;
 
   if (!response.ok) {
     const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
