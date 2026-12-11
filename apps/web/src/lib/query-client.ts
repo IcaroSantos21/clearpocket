@@ -1,11 +1,14 @@
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { ApiError } from "./api-client";
-import { endSession } from "./session";
+import { endSession, refreshSession } from "./session";
 
 export const createQueryClient = () => {
   // A session can expire while the app is open; any request may be the first to find out.
   const onError = (error: unknown) => {
-    if (error instanceof ApiError && error.code === "UNAUTHORIZED") endSession(client);
+    if (!(error instanceof ApiError)) return;
+    if (error.code === "UNAUTHORIZED") endSession(client);
+    // The CSRF token is fetched again, so the next attempt works.
+    if (error.code === "FORBIDDEN") void refreshSession(client);
   };
 
   const client: QueryClient = new QueryClient({

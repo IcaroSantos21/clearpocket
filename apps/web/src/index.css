@@ -6,6 +6,7 @@
 }
 
 .app-shell nav {
+  grid-column: 1;
   grid-row: 1 / span 3;
   padding: var(--space-4);
   background: var(--color-surface);
@@ -39,6 +40,7 @@
 }
 
 .app-shell header {
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -48,10 +50,12 @@
 }
 
 .app-shell main {
+  grid-column: 2;
   padding: var(--space-6);
 }
 
 .app-shell footer {
+  grid-column: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -78,12 +82,9 @@
     grid-template-rows: auto auto 1fr auto;
   }
 
-  .app-shell nav {
+  /* One column, in document order. */
+  .app-shell > :is(header, nav, main, footer) {
+    grid-column: 1;
     grid-row: auto;
-  }
-
-  /* Visually first on a narrow screen, above the menu. */
-  .app-shell header {
-    grid-row: 1;
   }
 }

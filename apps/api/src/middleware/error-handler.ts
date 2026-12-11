@@ -25,6 +25,21 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     return;
   }
 
+  // The rest of what the body parser refuses: too large, unknown charset or encoding.
+  if (err instanceof Error && "type" in err && "status" in err) {
+    const status = Number(err.status);
+    if (status >= 400 && status < 500) {
+      res.status(status).json({
+        error: {
+          code: "VALIDATION_ERROR",
+          message: "Unreadable request body",
+          details: [{ code: "INVALID_BODY" }],
+        },
+      });
+      return;
+    }
+  }
+
   if (err instanceof AppError) {
     res.status(err.status).json({
       error: { code: err.code, message: err.message, details: err.details },

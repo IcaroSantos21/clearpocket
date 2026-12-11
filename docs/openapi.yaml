@@ -52,7 +52,8 @@ info:
 
     For `VALIDATION_ERROR`, `details[]` lists one entry per problem. `field` is the dotted path
     and `code` is the zod issue code (`invalid_type`, `too_small`, `too_big`, `invalid_format`,
-    `invalid_value`, `unrecognized_keys`), or `INVALID_JSON` for a body that cannot be parsed.
+    `invalid_value`, `unrecognized_keys`), `INVALID_JSON` for a body that cannot be parsed, or
+    `INVALID_BODY` for one that is refused before parsing (`413` too large, `415` unknown charset).
 
     ## Pagination
 
