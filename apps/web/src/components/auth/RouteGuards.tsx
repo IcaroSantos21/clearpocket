@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, Outlet } from "react-router";
 import { errorKey } from "../../lib/error-key";
@@ -11,8 +12,14 @@ function Checking() {
 
 /** Lets only a logged-in user through. */
 export function RequireAuth() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const session = useSession();
+  const locale = session.data?.locale;
+
+  // The language saved in the profile wins over the one of this browser.
+  useEffect(() => {
+    if (locale) void i18n.changeLanguage(locale);
+  }, [locale, i18n]);
 
   if (session.data) return <Outlet />;
   if (session.data === null) return <Navigate to="/login" replace />;
