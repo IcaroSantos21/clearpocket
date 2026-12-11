@@ -1,7 +1,13 @@
 {
   "common": {
     "comingSoon": "Coming soon.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "actions": "Actions",
+    "loading": "Loading..."
   },
   "nav": {
     "label": "Main navigation",
@@ -11,13 +17,63 @@
     "recurring": "Recurring items",
     "projection": "Projection",
     "insights": "Insights",
-    "settings": "Settings"
+    "settings": "Settings",
+    "categories": "Categories"
   },
   "dashboard": {
     "title": "Dashboard"
   },
   "transactions": {
-    "title": "Transactions"
+    "title": "Transactions",
+    "new": "New transaction",
+    "edit": "Edit {{name}}",
+    "empty": "No transactions yet.",
+    "noMatches": "Nothing matches these filters.",
+    "fields": {
+      "date": "Date",
+      "description": "Description",
+      "category": "Category",
+      "type": "Type",
+      "status": "Status",
+      "amount": "Amount"
+    },
+    "type": {
+      "income": "Income",
+      "expense": "Expense"
+    },
+    "status": {
+      "planned": "Planned",
+      "posted": "Posted"
+    },
+    "filters": {
+      "label": "Filters",
+      "from": "From",
+      "to": "To",
+      "allCategories": "All",
+      "allTypes": "All",
+      "allStatuses": "All",
+      "clear": "Clear filters",
+      "periodBackwards": "The end date is before the start date."
+    },
+    "pagination": {
+      "label": "Pages",
+      "previous": "Previous",
+      "next": "Next",
+      "position": "Page {{page}} of {{total}}"
+    },
+    "form": {
+      "createTitle": "New transaction",
+      "editTitle": "Edit transaction",
+      "chooseCategory": "Choose a category",
+      "confirmDelete": "Delete this transaction?",
+      "confirmDeleteYes": "Yes, delete"
+    },
+    "errors": {
+      "amount": "Enter an amount greater than zero.",
+      "date": "Choose a date.",
+      "category": "Choose a category.",
+      "description": "The description is too long."
+    }
   },
   "budgets": {
     "title": "Budgets"
@@ -91,5 +147,37 @@
     "INVALID_CREDENTIALS": "Wrong email or password.",
     "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
     "UNKNOWN_ERROR": "Something went wrong. Try again."
+  },
+  "categories": {
+    "title": "Categories",
+    "default": "Default categories",
+    "custom": "Your categories",
+    "archived": "Archived",
+    "archivedName": "{{name}} (archived)",
+    "noCustom": "You have not created any category yet.",
+    "noArchived": "Nothing archived.",
+    "newName": "New category",
+    "add": "Add",
+    "nameOf": "Name of {{name}}",
+    "rename": "Rename",
+    "renameName": "Rename {{name}}",
+    "archive": "Archive",
+    "archiveName": "Archive {{name}}",
+    "restore": "Restore",
+    "restoreName": "Restore {{name}}",
+    "errors": {
+      "name": "Enter a name.",
+      "duplicate": "You already have a category with this name."
+    },
+    "system": {
+      "FOOD": "Food",
+      "TRANSPORT": "Transport",
+      "HOUSING": "Housing",
+      "HEALTH": "Health",
+      "LEISURE": "Leisure",
+      "EDUCATION": "Education",
+      "INCOME": "Income",
+      "OTHER": "Other"
+    }
   }
 }

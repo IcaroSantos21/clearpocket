@@ -1,7 +1,13 @@
 {
   "common": {
     "comingSoon": "Em breve.",
-    "retry": "Tentar de novo"
+    "retry": "Tentar de novo",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "actions": "Ações",
+    "loading": "Carregando..."
   },
   "nav": {
     "label": "Navegação principal",
@@ -11,13 +17,63 @@
     "recurring": "Contas recorrentes",
     "projection": "Projeção",
     "insights": "Insights",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "categories": "Categorias"
   },
   "dashboard": {
     "title": "Painel"
   },
   "transactions": {
-    "title": "Transações"
+    "title": "Transações",
+    "new": "Nova transação",
+    "edit": "Editar {{name}}",
+    "empty": "Nenhuma transação ainda.",
+    "noMatches": "Nada corresponde a estes filtros.",
+    "fields": {
+      "date": "Data",
+      "description": "Descrição",
+      "category": "Categoria",
+      "type": "Tipo",
+      "status": "Situação",
+      "amount": "Valor"
+    },
+    "type": {
+      "income": "Receita",
+      "expense": "Despesa"
+    },
+    "status": {
+      "planned": "Prevista",
+      "posted": "Realizada"
+    },
+    "filters": {
+      "label": "Filtros",
+      "from": "De",
+      "to": "Até",
+      "allCategories": "Todas",
+      "allTypes": "Todos",
+      "allStatuses": "Todas",
+      "clear": "Limpar filtros",
+      "periodBackwards": "A data final é anterior à data inicial."
+    },
+    "pagination": {
+      "label": "Páginas",
+      "previous": "Anterior",
+      "next": "Próxima",
+      "position": "Página {{page}} de {{total}}"
+    },
+    "form": {
+      "createTitle": "Nova transação",
+      "editTitle": "Editar transação",
+      "chooseCategory": "Escolha uma categoria",
+      "confirmDelete": "Excluir esta transação?",
+      "confirmDeleteYes": "Sim, excluir"
+    },
+    "errors": {
+      "amount": "Digite um valor maior que zero.",
+      "date": "Escolha uma data.",
+      "category": "Escolha uma categoria.",
+      "description": "A descrição é longa demais."
+    }
   },
   "budgets": {
     "title": "Orçamentos"
@@ -91,5 +147,37 @@
     "INVALID_CREDENTIALS": "E-mail ou senha incorretos.",
     "RATE_LIMITED": "Muitas tentativas. Espere alguns minutos e tente de novo.",
     "UNKNOWN_ERROR": "Algo deu errado. Tente de novo."
+  },
+  "categories": {
+    "title": "Categorias",
+    "default": "Categorias padrão",
+    "custom": "Suas categorias",
+    "archived": "Arquivadas",
+    "archivedName": "{{name}} (arquivada)",
+    "noCustom": "Você ainda não criou nenhuma categoria.",
+    "noArchived": "Nada arquivado.",
+    "newName": "Nova categoria",
+    "add": "Adicionar",
+    "nameOf": "Nome de {{name}}",
+    "rename": "Renomear",
+    "renameName": "Renomear {{name}}",
+    "archive": "Arquivar",
+    "archiveName": "Arquivar {{name}}",
+    "restore": "Restaurar",
+    "restoreName": "Restaurar {{name}}",
+    "errors": {
+      "name": "Digite um nome.",
+      "duplicate": "Você já tem uma categoria com este nome."
+    },
+    "system": {
+      "FOOD": "Alimentação",
+      "TRANSPORT": "Transporte",
+      "HOUSING": "Moradia",
+      "HEALTH": "Saúde",
+      "LEISURE": "Lazer",
+      "EDUCATION": "Educação",
+      "INCOME": "Renda",
+      "OTHER": "Outros"
+    }
   }
 }
