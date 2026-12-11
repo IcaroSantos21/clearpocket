@@ -7,6 +7,7 @@ import type { Database } from "./lib/prisma";
 import { errorHandler } from "./middleware/error-handler";
 import { notFound } from "./middleware/not-found";
 import { createAuthRouter } from "./modules/auth/auth.routes";
+import { createCategoriesRouter } from "./modules/categories/categories.routes";
 import { healthRouter } from "./modules/health/health.routes";
 import { createProfileRouter } from "./modules/users/users.routes";
 
@@ -32,6 +33,7 @@ export const createApp = ({ db, logger = defaultLogger }: AppDependencies) => {
   api.use("/health", healthRouter);
   api.use("/auth", createAuthRouter(db));
   api.use("/me", createProfileRouter(db));
+  api.use("/categories", createCategoriesRouter(db));
   app.use("/api/v1", api);
 
   app.use(notFound);
