@@ -1,0 +1,110 @@
+import { afterAll, afterEach, beforeEach, describe, expect, it } from "vitest";
+import { startApp } from "../../../test/app";
+import { request, sessionFrom } from "../../../test/client";
+import { testDatabaseUrl } from "../../../test/database-url";
+import { createTwoUsers, TEST_PASSWORD } from "../../../test/users";
+import { createPrismaClient } from "../../lib/prisma";
+
+const db = createPrismaClient(testDatabaseUrl());
+let app: Awaited<ReturnType<typeof startApp>>;
+
+const call = (method: string, path: string, options?: Parameters<typeof request>[3]) =>
+  request(app.url, method, path, options);
+
+/** Every route that needs a session. A new protected route is added here. */
+const protectedRoutes = [
+  ["GET", "/auth/me"],
+  ["POST", "/auth/logout"],
+  ["PATCH", "/me"],
+] as const;
+
+beforeEach(async () => {
+  await db.user.deleteMany();
+  app = await startApp({ db });
+});
+
+afterEach(async () => {
+  await app.close();
+});
+
+afterAll(async () => {
+  await db.$disconnect();
+});
+
+describe("auth flow", () => {
+  it("registers, reads itself, logs out and logs in again", async () => {
+    const email = "ana@example.com";
+    const registered = await call("POST", "/auth/register", {
+      body: { email, password: TEST_PASSWORD },
+    });
+    const user = await registered.json();
+    const first = sessionFrom(registered);
+    expect(registered.status).toBe(201);
+
+    expect(await (await call("GET", "/auth/me", first)).json()).toEqual(user);
+    expect((await call("POST", "/auth/logout", first)).status).toBe(204);
+    expect((await call("GET", "/auth/me", first)).status).toBe(401);
+
+    const loggedIn = await call("POST", "/auth/login", {
+      body: { email, password: TEST_PASSWORD },
+    });
+    const second = sessionFrom(loggedIn);
+    expect(loggedIn.status).toBe(200);
+    expect(second.token).not.toBe(first.token);
+    expect(await (await call("GET", "/auth/me", second)).json()).toEqual(user);
+  });
+});
+
+describe("protected routes", () => {
+  it.each(protectedRoutes)("%s %s without a cookie returns 401", async (method, path) => {
+    const response = await call(method, path);
+
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
+});
+
+describe("user isolation", () => {
+  it("shows each user only their own account", async () => {
+    const { ana, bia } = await createTwoUsers(app.url);
+
+    for (const { id, email, token } of [ana, bia]) {
+      const response = await call("GET", "/auth/me", { token });
+      expect(await response.json()).toMatchObject({ id, email });
+    }
+  });
+
+  it("does not let the id in a request change another account", async () => {
+    const { ana, bia } = await createTwoUsers(app.url);
+
+    const response = await call("PATCH", "/me", {
+      ...ana,
+      body: { id: bia.id, openingBalanceCents: 100 },
+    });
+
+    expect(response.status).toBe(400);
+    const stored = await db.user.findUniqueOrThrow({ where: { id: bia.id } });
+    expect(stored.openingBalanceCents).toBe(0);
+  });
+
+  it("keeps the other user's data and session through a change and a logout", async () => {
+    const { ana, bia } = await createTwoUsers(app.url);
+
+    await call("PATCH", "/me", { ...ana, body: { openingBalanceCents: 100, locale: "pt-BR" } });
+    await call("POST", "/auth/logout", ana);
+
+    const response = await call("GET", "/auth/me", { token: bia.token });
+    expect(await response.json()).toMatchObject({ openingBalanceCents: 0, locale: "en" });
+  });
+
+  it("does not accept one user's CSRF token with the other's session", async () => {
+    const { ana, bia } = await createTwoUsers(app.url);
+
+    const response = await call("POST", "/auth/logout", {
+      token: ana.token,
+      csrfToken: bia.csrfToken,
+    });
+
+    expect(response.status).toBe(403);
+  });
+});
