@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { AuthPage } from "../components/auth/AuthPage";
+import styles from "../components/auth/AuthPage.module.css";
 import { CredentialsForm } from "../components/auth/CredentialsForm";
 import { register, updateProfile } from "../lib/auth-api";
 import { startSession } from "../lib/session";
@@ -37,7 +38,9 @@ export function SignUpPage() {
         error={mutation.error}
         onSubmit={(account) => mutation.mutate(account)}
       />
-      <Link to="/login">{t("auth.signUp.loginLink")}</Link>
+      <p className={styles.switch}>
+        <Link to="/login">{t("auth.signUp.loginLink")}</Link>
+      </p>
     </AuthPage>
   );
 }

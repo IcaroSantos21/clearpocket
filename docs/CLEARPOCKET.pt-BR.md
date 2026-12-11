@@ -497,6 +497,7 @@ clearpocket/
 - Tipografia: uma sans-serif legível (ex.: Inter ou DM Sans), com números tabulares para dinheiro (`font-variant-numeric: tabular-nums`).
 - Safe-to-spend grande e em destaque no dashboard, como foco principal.
 - Valores negativos em `--color-negative` com sinal de menos explícito.
+- As telas anteriores ao login (login e cadastro) são sempre escuras, com os tokens `--dark-*`, a versão escura da logo e o laranja como destaque.
 
 ### 15.5 Componentes principais
 

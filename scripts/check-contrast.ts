@@ -33,6 +33,13 @@ const PAIRS: Pair[] = [
   { fg: "color-border-strong", bg: "color-surface", min: 3, use: "control border on cards" },
   { fg: "color-border-strong", bg: "color-field", min: 3, use: "input border" },
   { fg: "color-text", bg: "color-accent", min: 3, use: "focus ring next to buttons" },
+  { fg: "dark-text", bg: "dark-bg", min: 4.5, use: "auth text" },
+  { fg: "dark-text", bg: "dark-field", min: 4.5, use: "auth text in inputs" },
+  { fg: "dark-text-muted", bg: "dark-bg", min: 4.5, use: "auth hints" },
+  { fg: "dark-text-muted", bg: "dark-field", min: 4.5, use: "auth password toggle" },
+  { fg: "dark-accent-text", bg: "dark-bg", min: 4.5, use: "auth links" },
+  { fg: "dark-negative", bg: "dark-bg", min: 4.5, use: "auth error message" },
+  { fg: "dark-border-strong", bg: "dark-bg", min: 3, use: "auth input border" },
 ];
 
 function readTokens(): Map<string, string> {

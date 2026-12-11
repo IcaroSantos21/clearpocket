@@ -39,12 +39,13 @@
   },
   "auth": {
     "login": {
-      "title": "Log in",
+      "title": "Welcome back!",
       "submit": "Log in",
-      "signUpLink": "Create an account"
+      "signUpLink": "Create an account",
+      "signUpPrompt": "New here?"
     },
     "signUp": {
-      "title": "Sign up",
+      "title": "Create your account",
       "submit": "Create account",
       "loginLink": "I already have an account"
     },
@@ -54,7 +55,8 @@
     "password": {
       "label": "Password",
       "hint_one": "At least {{count}} character.",
-      "hint_other": "At least {{count}} characters."
+      "hint_other": "At least {{count}} characters.",
+      "show": "Show password"
     },
     "errors": {
       "email": "Enter a valid email address.",
@@ -67,7 +69,8 @@
     "session": {
       "checking": "Checking your session..."
     },
-    "logout": "Log out"
+    "logout": "Log out",
+    "hero": "Know what you can safely spend"
   },
   "notFound": {
     "title": "Page not found"

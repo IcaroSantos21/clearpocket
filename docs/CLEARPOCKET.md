@@ -494,6 +494,7 @@ clearpocket/
 - Typography: one readable sans-serif (e.g. Inter or DM Sans), tabular numbers for money (`font-variant-numeric: tabular-nums`).
 - Large, prominent safe-to-spend number on the dashboard as the main focus.
 - Negative values in `--color-negative` with an explicit minus sign.
+- The screens before login (login and sign up) are always dark, using the `--dark-*` tokens, with the dark version of the logo and orange as the accent.
 
 ### 15.5 Key components
 

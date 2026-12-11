@@ -39,12 +39,13 @@
   },
   "auth": {
     "login": {
-      "title": "Entrar",
+      "title": "Boas-vindas de volta!",
       "submit": "Entrar",
-      "signUpLink": "Criar uma conta"
+      "signUpLink": "Criar uma conta",
+      "signUpPrompt": "Novo por aqui?"
     },
     "signUp": {
-      "title": "Cadastro",
+      "title": "Crie sua conta",
       "submit": "Criar conta",
       "loginLink": "Já tenho uma conta"
     },
@@ -54,7 +55,8 @@
     "password": {
       "label": "Senha",
       "hint_one": "Pelo menos {{count}} caractere.",
-      "hint_other": "Pelo menos {{count}} caracteres."
+      "hint_other": "Pelo menos {{count}} caracteres.",
+      "show": "Mostrar senha"
     },
     "errors": {
       "email": "Digite um e-mail válido.",
@@ -67,7 +69,8 @@
     "session": {
       "checking": "Verificando sua sessão..."
     },
-    "logout": "Sair"
+    "logout": "Sair",
+    "hero": "Saiba quanto você pode gastar com segurança"
   },
   "notFound": {
     "title": "Página não encontrada"
