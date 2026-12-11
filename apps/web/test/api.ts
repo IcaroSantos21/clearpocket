@@ -20,7 +20,13 @@ type Handler = (body: unknown) => Response;
  * Replaces the network with one handler per "METHOD /path". Handlers are read on every call, so a
  * test can change them. An unexpected request fails the test with a 599 the UI cannot explain.
  */
-export const stubApi = (handlers: Record<string, Handler>) => {
+export const stubApi = (overrides: Record<string, Handler>) => {
+  // The calls every screen makes on its own: a visitor with no session and a healthy API.
+  const handlers: Record<string, Handler> = {
+    "GET /auth/me": () => apiError(401, "UNAUTHORIZED"),
+    "GET /health": () => json(200, { status: "ok" }),
+    ...overrides,
+  };
   const fetchMock = vi.fn(async (input: string, init: RequestInit = {}) => {
     const route = `${init.method ?? "GET"} ${input.replace("/api/v1", "")}`;
     const handler = handlers[route];

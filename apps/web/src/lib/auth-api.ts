@@ -15,3 +15,5 @@ const post = <T>(path: string, body: unknown) =>
 export const login = (credentials: LoginRequest) => post<User>("/auth/login", credentials);
 
 export const register = (account: RegisterRequest) => post<User>("/auth/register", account);
+
+export const logout = () => apiFetch<undefined>("/auth/logout", { method: "POST" });

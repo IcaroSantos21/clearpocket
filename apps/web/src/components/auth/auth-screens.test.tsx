@@ -6,6 +6,13 @@ import i18n from "../../i18n";
 
 const password = "correct-horse-battery";
 
+// The form appears once the session check says nobody is logged in.
+const renderScreen = async (path: "/login" | "/signup") => {
+  const app = renderApp(path);
+  await screen.findByLabelText("Email");
+  return app;
+};
+
 const fill = async (actor: ReturnType<typeof renderApp>["actor"], email: string, pass: string) => {
   if (email) await actor.type(screen.getByLabelText("Email"), email);
   if (pass) await actor.type(screen.getByLabelText("Password"), pass);
@@ -14,7 +21,7 @@ const fill = async (actor: ReturnType<typeof renderApp>["actor"], email: string,
 describe("login screen", () => {
   it("validates the fields, focuses the first invalid one and sends nothing", async () => {
     const api = stubApi({});
-    const { actor } = renderApp("/login");
+    const { actor } = await renderScreen("/login");
 
     await actor.click(screen.getByRole("button", { name: "Log in" }));
 
@@ -28,7 +35,7 @@ describe("login screen", () => {
 
   it("logs in with the keyboard alone and goes to the dashboard", async () => {
     const api = stubApi({ "POST /auth/login": () => json(200, user) });
-    const { actor, router } = renderApp("/login");
+    const { actor, router } = await renderScreen("/login");
 
     await actor.type(screen.getByLabelText("Email"), " Ana@Example.com ");
     await actor.type(screen.getByLabelText("Password"), `${password}{Enter}`);
@@ -44,7 +51,7 @@ describe("login screen", () => {
     [new Response("<html>", { status: 502 }), "Something went wrong. Try again."],
   ])("translates the API error", async (response, message) => {
     stubApi({ "POST /auth/login": () => response.clone() });
-    const { actor, router } = renderApp("/login");
+    const { actor, router } = await renderScreen("/login");
 
     await fill(actor, "ana@example.com", password);
     await actor.click(screen.getByRole("button", { name: "Log in" }));
@@ -55,7 +62,7 @@ describe("login screen", () => {
 
   it("speaks Portuguese, including errors already on screen", async () => {
     stubApi({});
-    const { actor } = renderApp("/login");
+    const { actor } = await renderScreen("/login");
     await actor.click(screen.getByRole("button", { name: "Log in" }));
     await screen.findByText("Enter your password.");
 
@@ -67,7 +74,7 @@ describe("login screen", () => {
 
   it("links to the sign up screen", async () => {
     stubApi({});
-    const { actor, router } = renderApp("/login");
+    const { actor, router } = await renderScreen("/login");
 
     await actor.click(screen.getByRole("link", { name: "Create an account" }));
 
@@ -81,7 +88,7 @@ describe("sign up screen", () => {
     ["x".repeat(129), "Use at most 128 characters."],
   ])("validates the password length", async (invalid, message) => {
     const api = stubApi({});
-    const { actor } = renderApp("/signup");
+    const { actor } = await renderScreen("/signup");
 
     await fill(actor, "ana@example.com", invalid);
     await actor.click(screen.getByRole("button", { name: "Create account" }));
@@ -92,7 +99,7 @@ describe("sign up screen", () => {
 
   it("registers and goes to the dashboard", async () => {
     const api = stubApi({ "POST /auth/register": () => json(201, user) });
-    const { actor, router } = renderApp("/signup");
+    const { actor, router } = await renderScreen("/signup");
 
     await fill(actor, "ana@example.com", password);
     await actor.click(screen.getByRole("button", { name: "Create account" }));
@@ -107,7 +114,7 @@ describe("sign up screen", () => {
 
   it("explains that the email is already used", async () => {
     stubApi({ "POST /auth/register": () => apiError(409, "EMAIL_ALREADY_USED") });
-    const { actor } = renderApp("/signup");
+    const { actor } = await renderScreen("/signup");
 
     await fill(actor, "ana@example.com", password);
     await actor.click(screen.getByRole("button", { name: "Create account" }));
