@@ -1,4 +1,9 @@
-import type { Locale, LoginRequest, RegisterRequest } from "@clearpocket/shared";
+import type {
+  Locale,
+  LoginRequest,
+  RegisterRequest,
+  UpdateProfileRequest,
+} from "@clearpocket/shared";
 import { apiFetch } from "./api-client";
 
 export interface User {
@@ -17,3 +22,6 @@ export const login = (credentials: LoginRequest) => post<User>("/auth/login", cr
 export const register = (account: RegisterRequest) => post<User>("/auth/register", account);
 
 export const logout = () => apiFetch<undefined>("/auth/logout", { method: "POST" });
+
+export const updateProfile = (changes: UpdateProfileRequest) =>
+  apiFetch<User>("/me", { method: "PATCH", body: JSON.stringify(changes) });

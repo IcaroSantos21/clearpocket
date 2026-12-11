@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LanguageSwitcher } from "../LanguageSwitcher";
 import { Card } from "../ui/Card";
 import styles from "./AuthPage.module.css";
 
@@ -6,7 +7,10 @@ import styles from "./AuthPage.module.css";
 export function AuthPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className={styles.page}>
-      <p className={styles.brand}>ClearPocket</p>
+      <header className={styles.header}>
+        <p className={styles.brand}>ClearPocket</p>
+        <LanguageSwitcher />
+      </header>
       <Card className="stack">
         <h1>{title}</h1>
         {children}

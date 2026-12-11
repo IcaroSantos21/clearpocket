@@ -31,6 +31,7 @@ export function AppLayout() {
         </ul>
       </nav>
       <header>
+        <LanguageSwitcher />
         <LogoutButton />
       </header>
       <main>
@@ -38,7 +39,6 @@ export function AppLayout() {
       </main>
       <footer>
         <ApiStatus />
-        <LanguageSwitcher />
       </footer>
     </div>
   );

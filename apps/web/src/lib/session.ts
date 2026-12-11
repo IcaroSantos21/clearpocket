@@ -1,3 +1,4 @@
+import type { Locale } from "@clearpocket/shared";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
 import { ApiError, apiFetch, clearCsrfToken } from "./api-client";
 import type { User } from "./auth-api";
@@ -31,3 +32,8 @@ export const endSession = (client: QueryClient) => {
   dropUserData(client);
   client.setQueryData(sessionKey, null);
 };
+
+export const isLoggedIn = (client: QueryClient) => Boolean(client.getQueryData(sessionKey));
+
+export const setSessionLocale = (client: QueryClient, locale: Locale) =>
+  client.setQueryData<User | null>(sessionKey, (user) => user && { ...user, locale });
