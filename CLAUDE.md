@@ -1,6 +1,6 @@
 # ClearPocket
 
-Personal finance app (safe-to-spend, insights, balance projection). pnpm monorepo, modular monolith, PostgreSQL. Roadmap phase 0 (foundation) is in progress: most API modules and pages are placeholders.
+Personal finance app (safe-to-spend, insights, balance projection). pnpm monorepo, modular monolith, PostgreSQL. Roadmap phase 1 (auth) is done; the other API modules and pages are still placeholders.
 
 Spec: `docs/CLEARPOCKET.md` (business rules §8, API §10, security §13, testing §14, design §15). Data model: `docs/erd.md`. Read the relevant section before implementing a feature. `README.md` still says there is no code; trust the repository.
 
