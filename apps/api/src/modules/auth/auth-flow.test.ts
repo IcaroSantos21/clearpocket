@@ -55,6 +55,37 @@ describe("auth flow", () => {
   });
 });
 
+describe("request errors", () => {
+  it.each([
+    ["an oversized body", 413, "application/json", JSON.stringify({ email: "a".repeat(200_000) })],
+    ["an unsupported charset", 415, "application/json; charset=latin1", "{}"],
+  ])("answers %s with %i, not 500", async (_case, status, contentType, body) => {
+    const response = await fetch(`${app.url}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": contentType },
+      body,
+    });
+
+    expect(response.status).toBe(status);
+    expect(await response.json()).toMatchObject({
+      error: { code: "VALIDATION_ERROR", details: [{ code: "INVALID_BODY" }] },
+    });
+  });
+});
+
+describe("register with a live session", () => {
+  it("revokes the session the browser already had", async () => {
+    const { ana } = await createTwoUsers(app.url);
+
+    await call("POST", "/auth/register", {
+      token: ana.token,
+      body: { email: "carla@example.com", password: TEST_PASSWORD },
+    });
+
+    expect((await call("GET", "/auth/me", ana)).status).toBe(401);
+  });
+});
+
 describe("protected routes", () => {
   it.each(protectedRoutes)("%s %s without a cookie returns 401", async (method, path) => {
     const response = await call(method, path);

@@ -40,6 +40,7 @@ export function GuestOnly() {
   const session = useSession();
 
   if (session.data) return <Navigate to="/" replace />;
-  if (session.isPending) return <Checking />;
+  // Only the first check hides the form: a later one must not discard what was typed.
+  if (!session.isFetched) return <Checking />;
   return <Outlet />;
 }

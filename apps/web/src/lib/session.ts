@@ -33,6 +33,14 @@ export const endSession = (client: QueryClient) => {
   client.setQueryData(sessionKey, null);
 };
 
+/** Another tab may have replaced the session, leaving this one with a stale CSRF token and user. */
+export const refreshSession = async (client: QueryClient) => {
+  const before = client.getQueryData<User | null>(sessionKey);
+  await client.refetchQueries({ queryKey: sessionKey });
+  const after = client.getQueryData<User | null>(sessionKey);
+  if (before?.id !== after?.id) dropUserData(client);
+};
+
 export const isLoggedIn = (client: QueryClient) => Boolean(client.getQueryData(sessionKey));
 
 export const setSessionLocale = (client: QueryClient, locale: Locale) =>

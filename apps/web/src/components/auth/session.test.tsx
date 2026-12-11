@@ -63,6 +63,60 @@ describe("protected routes", () => {
   });
 });
 
+describe("another tab logged in again", () => {
+  const otherUser = { ...user, id: "0199a1b2-0000-7000-8000-00000000b001" };
+
+  it.each([
+    ["the same account", user, ["cached"]],
+    ["another account", otherUser, undefined],
+  ])("recovers from the stale CSRF token, with %s", async (_case, nextUser, cached) => {
+    const api = stubApi({
+      "GET /auth/me": loggedIn,
+      "POST /auth/logout": () => apiError(403, "FORBIDDEN"),
+    });
+    const { actor, queryClient } = renderApp("/");
+    await heading("Dashboard");
+    queryClient.setQueryData(["transactions"], ["cached"]);
+    api.handlers["GET /auth/me"] = () => json(200, nextUser, { "X-CSRF-Token": "token-2" });
+
+    await actor.click(screen.getByRole("button", { name: "Log out" }));
+    await waitFor(() => expect(api.calls("GET /auth/me")).toHaveLength(2));
+    await waitFor(() => expect(queryClient.getQueryData(["transactions"])).toEqual(cached));
+
+    api.handlers["POST /auth/logout"] = () => json(204);
+    await actor.click(screen.getByRole("button", { name: "Log out" }));
+
+    await heading("Log in");
+    expect(api.calls("POST /auth/logout")[1]?.headers.get("X-CSRF-Token")).toBe("token-2");
+  });
+});
+
+describe("login form", () => {
+  it("keeps what was typed when the session check runs again", async () => {
+    stubApi({ "GET /auth/me": () => apiError(500, "INTERNAL_ERROR") });
+    const { actor, queryClient } = renderApp("/login");
+    await actor.type(await screen.findByLabelText("Email"), "ana@example.com");
+
+    await queryClient.refetchQueries({ queryKey: ["session"] });
+
+    expect((screen.getByLabelText("Email") as HTMLInputElement).value).toBe("ana@example.com");
+  });
+});
+
+describe("header", () => {
+  it("comes before the menu in the keyboard order", async () => {
+    stubApi({ "GET /auth/me": loggedIn });
+    renderApp("/");
+    await heading("Dashboard");
+
+    const order = screen
+      .getByRole("banner")
+      .compareDocumentPosition(screen.getByRole("navigation"));
+
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
 describe("logout", () => {
   it("ends the session on the server and clears the client state", async () => {
     const api = stubApi({

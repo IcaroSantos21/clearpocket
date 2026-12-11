@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import type { Database } from "../../lib/prisma";
 import { AppError } from "../../lib/errors";
 import { createUser, findUserById, verifyCredentials } from "../users/users.service";
@@ -6,13 +6,20 @@ import { createLoginLimiter, createRegisterLimiter } from "./rate-limit";
 import { requireSameOrigin } from "./require-same-origin";
 import { requireSession } from "./require-session";
 import { clearSessionCookie, CSRF_HEADER, readSessionToken, sendSession } from "./session.cookie";
-import { createSession, deleteExpiredSessions, deleteSession } from "./session.service";
+import { createSession, deleteExpiredSessions, revokeSession } from "./session.service";
 
 export const createAuthRouter = (db: Database) => {
   const router = Router();
 
+  // A new session replaces the one this browser had, which would otherwise stay valid.
+  const revokePreviousSession = async (req: Request) => {
+    const previous = readSessionToken(req);
+    if (previous) await revokeSession(db, previous);
+  };
+
   router.post("/register", requireSameOrigin, createRegisterLimiter(), async (req, res) => {
     const user = await createUser(db, req.body);
+    await revokePreviousSession(req);
     sendSession(res, await createSession(db, user.id));
     res.status(201).json(user);
   });
@@ -20,9 +27,7 @@ export const createAuthRouter = (db: Database) => {
   router.post("/login", requireSameOrigin, createLoginLimiter(), async (req, res) => {
     const user = await verifyCredentials(db, req.body);
 
-    // The new session replaces the one this browser had, so ids are never reused across logins.
-    const previous = readSessionToken(req);
-    if (previous) await deleteSession(db, previous);
+    await revokePreviousSession(req);
     await deleteExpiredSessions(db, user.id);
 
     sendSession(res, await createSession(db, user.id));
@@ -30,7 +35,7 @@ export const createAuthRouter = (db: Database) => {
   });
 
   router.post("/logout", requireSession(db), async (req, res) => {
-    await deleteSession(db, readSessionToken(req) ?? "");
+    await revokeSession(db, readSessionToken(req) ?? "");
     clearSessionCookie(res);
     res.status(204).end();
   });

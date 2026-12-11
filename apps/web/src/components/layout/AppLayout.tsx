@@ -19,6 +19,10 @@ export function AppLayout() {
 
   return (
     <div className="app-shell">
+      <header>
+        <LanguageSwitcher />
+        <LogoutButton />
+      </header>
       <nav aria-label={t("nav.label")}>
         <ul>
           {links.map((link) => (
@@ -30,10 +34,6 @@ export function AppLayout() {
           ))}
         </ul>
       </nav>
-      <header>
-        <LanguageSwitcher />
-        <LogoutButton />
-      </header>
       <main>
         <Outlet />
       </main>

@@ -33,8 +33,12 @@ export const findSession = async (db: Database, token: string) => {
   return session;
 };
 
-export const deleteSession = async (db: Database, token: string) => {
-  await db.session.deleteMany({ where: { id: hashToken(token) } });
+/** Ends the session of a cookie token, if there is one. */
+export const revokeSession = async (db: Database, token: string) => {
+  const session = await findSession(db, token);
+  if (session) {
+    await db.session.deleteMany({ where: { id: session.id, userId: session.userId } });
+  }
 };
 
 export const deleteExpiredSessions = async (db: Database, userId: string) => {
