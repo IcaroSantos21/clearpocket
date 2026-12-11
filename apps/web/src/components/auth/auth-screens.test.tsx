@@ -72,6 +72,22 @@ describe("login screen", () => {
     expect(screen.getByRole("button", { name: "Entrar" })).toBeTruthy();
   });
 
+  it("shows and hides the password without submitting", async () => {
+    const api = stubApi({});
+    const { actor } = await renderScreen("/login");
+    const field = screen.getByLabelText("Password");
+    const toggle = screen.getByRole("button", { name: "Show password" });
+    expect(field.getAttribute("type")).toBe("password");
+
+    await actor.click(toggle);
+    expect(field.getAttribute("type")).toBe("text");
+    expect(toggle.getAttribute("aria-pressed")).toBe("true");
+
+    await actor.click(toggle);
+    expect(field.getAttribute("type")).toBe("password");
+    expect(api.calls("POST /auth/login")).toHaveLength(0);
+  });
+
   it("links to the sign up screen", async () => {
     stubApi({});
     const { actor, router } = await renderScreen("/login");

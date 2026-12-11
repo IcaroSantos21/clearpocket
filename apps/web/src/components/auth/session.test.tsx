@@ -12,7 +12,7 @@ describe("protected routes", () => {
     stubApi({});
     const { router } = renderApp(path);
 
-    await heading("Log in");
+    await heading("Welcome back!");
     expect(router.state.location.pathname).toBe("/login");
   });
 
@@ -58,7 +58,7 @@ describe("protected routes", () => {
       .fetchQuery({ queryKey: ["transactions"], queryFn: () => apiFetch("/transactions") })
       .catch(() => undefined);
 
-    await heading("Log in");
+    await heading("Welcome back!");
     expect(router.state.location.pathname).toBe("/login");
   });
 });
@@ -86,7 +86,7 @@ describe("another tab logged in again", () => {
     api.handlers["POST /auth/logout"] = () => json(204);
     await actor.click(screen.getByRole("button", { name: "Log out" }));
 
-    await heading("Log in");
+    await heading("Welcome back!");
     expect(api.calls("POST /auth/logout")[1]?.headers.get("X-CSRF-Token")).toBe("token-2");
   });
 });
@@ -129,7 +129,7 @@ describe("logout", () => {
 
     await actor.click(screen.getByRole("button", { name: "Log out" }));
 
-    await heading("Log in");
+    await heading("Welcome back!");
     expect(api.calls("POST /auth/logout")[0]?.headers.get("X-CSRF-Token")).toBe("token-1");
     expect(queryClient.getQueryData(["transactions"])).toBeUndefined();
 

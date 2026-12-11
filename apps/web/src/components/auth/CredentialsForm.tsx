@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, type LoginRequest } from "@clearpocket/shared";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { ZodType } from "zod";
@@ -27,6 +28,7 @@ export function CredentialsForm({
   onSubmit,
 }: CredentialsFormProps) {
   const { t } = useTranslation();
+  const [isPasswordVisible, setPasswordVisible] = useState(false);
   const {
     register,
     handleSubmit,
@@ -65,7 +67,18 @@ export function CredentialsForm({
       />
       <Input
         label={t("auth.password.label")}
-        type="password"
+        type={isPasswordVisible ? "text" : "password"}
+        action={
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-label={t("auth.password.show")}
+            aria-pressed={isPasswordVisible}
+            onClick={() => setPasswordVisible((visible) => !visible)}
+          >
+            <EyeIcon isOff={isPasswordVisible} />
+          </button>
+        }
         autoComplete={isNewPassword ? "new-password" : "current-password"}
         hint={isNewPassword ? t("auth.password.hint", { count: PASSWORD_MIN_LENGTH }) : undefined}
         error={passwordError()}
@@ -75,5 +88,23 @@ export function CredentialsForm({
         {submitLabel}
       </Button>
     </form>
+  );
+}
+
+function EyeIcon({ isOff }: { isOff: boolean }) {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {isOff ? <path d="M4 4l16 16" /> : null}
+    </svg>
   );
 }

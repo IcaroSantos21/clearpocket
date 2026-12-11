@@ -24,6 +24,19 @@
   --color-warning-bg: #fde0bf;
   --color-warning-on-bg: #222222;
 
+  /* Screens before login (always dark) */
+  --dark-backdrop: #0d0b09;
+  --dark-backdrop-glow: #4a2c12;
+  --dark-bg: #24211d;
+  --dark-surface: #2f2b25;
+  --dark-field: #3a352e;
+  --dark-text: #faf3e1;
+  --dark-text-muted: #c9c0ab;
+  --dark-border-strong: #9a8f77;
+  --dark-accent-text: #ff9a33;
+  --dark-negative: #ffb4ab;
+  --dark-dot: #4a453c;
+
   /* Focus */
   --focus-ring: 2px solid var(--color-text);
   --focus-offset: 2px;

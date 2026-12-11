@@ -51,11 +51,11 @@ describe("language switcher", () => {
   it("works before login without calling the profile", async () => {
     const api = stubApi({});
     const { actor } = renderApp("/login");
-    await heading("Log in");
+    await heading("Welcome back!");
 
     await actor.selectOptions(select(), "pt-BR");
 
-    await heading("Entrar");
+    await heading("Boas-vindas de volta!");
     expect(api.calls("PATCH /me")).toHaveLength(0);
   });
 });
@@ -71,7 +71,7 @@ describe("profile language", () => {
   it("is applied on login", async () => {
     stubApi({ "POST /auth/login": () => json(200, ptUser) });
     const { actor } = renderApp("/login");
-    await heading("Log in");
+    await heading("Welcome back!");
 
     await actor.type(screen.getByLabelText("Email"), "ana@example.com");
     await actor.type(screen.getByLabelText("Password"), "correct-horse-battery{Enter}");
@@ -86,7 +86,7 @@ describe("profile language", () => {
     await i18n.changeLanguage("pt-BR");
     const api = stubApi({ "POST /auth/register": () => json(201, user), "PATCH /me": patch });
     const { actor } = renderApp("/signup");
-    await heading("Cadastro");
+    await heading("Crie sua conta");
 
     await actor.type(screen.getByLabelText("E-mail"), "ana@example.com");
     await actor.type(screen.getByLabelText("Senha"), "correct-horse-battery{Enter}");

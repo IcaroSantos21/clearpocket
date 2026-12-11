@@ -7,6 +7,23 @@
   font-weight: 600;
 }
 
+.control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.control > * {
+  grid-area: 1 / 1;
+}
+
+.control > :not(.input) {
+  justify-self: end;
+}
+
+.control > .input:not(:only-child) {
+  padding-right: 2.75rem;
+}
+
 .input {
   min-height: 2.75rem;
   padding: 0 var(--space-3);
