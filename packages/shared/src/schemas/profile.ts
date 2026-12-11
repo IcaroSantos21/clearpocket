@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { requireChanges } from "./common";
 import { MAX_AMOUNT_CENTS } from "./money";
 
 export const LOCALES = ["en", "pt-BR"] as const;
@@ -17,16 +18,6 @@ export const updateProfileRequestSchema = z
     openingBalanceCents: openingBalanceCentsSchema,
   })
   .partial()
-  .superRefine((changes, context) => {
-    // An unknown field is stripped before this runs, and is already reported on its own.
-    if (context.issues.length === 0 && Object.keys(changes).length === 0) {
-      context.addIssue({
-        code: "too_small",
-        origin: "object",
-        minimum: 1,
-        message: "Nothing to update",
-      });
-    }
-  });
+  .superRefine(requireChanges);
 
 export type UpdateProfileRequest = z.infer<typeof updateProfileRequestSchema>;
