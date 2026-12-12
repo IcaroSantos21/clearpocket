@@ -19,6 +19,17 @@ export const visibleTo = (userId: string): Prisma.CategoryWhereInput => ({
   OR: [{ userId: null }, { userId }],
 });
 
+/** For a new use of a category: it must be visible to the user and not archived. */
+export const assertCategoryUsable = async (db: Database, userId: string, categoryId: string) => {
+  const category = await db.category.findFirst({
+    where: { id: categoryId, ...visibleTo(userId) },
+    select: { archivedAt: true },
+  });
+
+  if (!category) throw new AppError(404, "NOT_FOUND", "Resource not found");
+  if (category.archivedAt) throw new AppError(409, "CONFLICT", "Category is archived");
+};
+
 const duplicateNameAsConflict = (error: unknown): never => {
   if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
     throw new AppError(409, "CONFLICT", "Category name already used");

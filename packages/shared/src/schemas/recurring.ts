@@ -1,0 +1,67 @@
+import { z } from "zod";
+import { requireChanges } from "./common";
+import { isoDateSchema } from "./date";
+import { amountCentsSchema } from "./money";
+import { descriptionSchema, transactionTypeSchema } from "./transaction";
+
+export const RECURRENCE_FREQUENCIES = ["monthly", "weekly", "yearly"] as const;
+
+export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
+
+export const recurrenceFrequencySchema = z.enum(RECURRENCE_FREQUENCIES);
+
+const fields = {
+  type: transactionTypeSchema,
+  amountCents: amountCentsSchema,
+  categoryId: z.uuid(),
+  description: descriptionSchema,
+  frequency: recurrenceFrequencySchema,
+  /** Monthly and yearly: day of the month (1-31). Weekly: weekday, 1 (Monday) to 7 (Sunday). */
+  dueDay: z.number().int().min(1).max(31),
+  startDate: isoDateSchema,
+  endDate: isoDateSchema.nullable(),
+};
+
+/** Rules that involve more than one field, so they run on the whole rule. */
+export const checkRecurringRule = (
+  rule: { frequency?: string; dueDay?: number; startDate?: string; endDate?: string | null },
+  context: z.RefinementCtx,
+) => {
+  if (rule.frequency === "weekly" && rule.dueDay !== undefined && rule.dueDay > 7) {
+    context.addIssue({
+      code: "too_big",
+      origin: "number",
+      maximum: 7,
+      inclusive: true,
+      path: ["dueDay"],
+      message: "A weekly rule's due day is the weekday, from 1 to 7",
+    });
+  }
+  // The end is included, so ending on the start day is a rule with one date.
+  if (rule.endDate && rule.startDate && rule.endDate < rule.startDate) {
+    context.addIssue({
+      code: "too_small",
+      origin: "string",
+      minimum: 0,
+      path: ["endDate"],
+      message: "`endDate` must not be before `startDate`",
+    });
+  }
+};
+
+export const createRecurringRuleRequestSchema = z
+  .strictObject({
+    ...fields,
+    description: descriptionSchema.default(""),
+    endDate: fields.endDate.default(null),
+  })
+  .superRefine(checkRecurringRule);
+
+export type CreateRecurringRuleRequest = z.input<typeof createRecurringRuleRequestSchema>;
+
+export const updateRecurringRuleRequestSchema = z
+  .strictObject(fields)
+  .partial()
+  .superRefine(requireChanges);
+
+export type UpdateRecurringRuleRequest = z.infer<typeof updateRecurringRuleRequestSchema>;

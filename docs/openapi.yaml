@@ -83,6 +83,8 @@ tags:
     description: System and custom categories
   - name: Budgets
     description: Monthly limit per category and its consumption
+  - name: Recurring
+    description: Rules for recurring income and expenses
   - name: Transactions
     description: Income and expenses
 
@@ -440,6 +442,108 @@ paths:
                 error: { code: CONFLICT, message: Category is archived }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /recurring-rules:
+    get:
+      tags: [Recurring]
+      operationId: listRecurringRules
+      summary: List the user's recurring rules, newest first
+      responses:
+        "200":
+          description: Rules, not paginated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/RecurringRule" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    post:
+      tags: [Recurring]
+      operationId: createRecurringRule
+      summary: Create a recurring rule
+      description: |
+        `dueDay` is the day of the month for `monthly` and `yearly` rules (31 falls on the last
+        day of shorter months; weekends are not shifted) and the weekday for `weekly` rules, from
+        1 (Monday) to 7 (Sunday). A yearly rule falls in the month of `startDate`. `startDate` and
+        `endDate` are both included. The category must be usable like in a transaction.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreateRecurringRuleRequest" }
+            example:
+              type: expense
+              amountCents: 150000
+              categoryId: 0199a1b2-0000-7000-8000-000000000003
+              description: Rent
+              frequency: monthly
+              dueDay: 5
+              startDate: 2026-01-01
+      responses:
+        "201":
+          description: The rule
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecurringRule" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The category is archived
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error: { code: CONFLICT, message: Category is archived }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /recurring-rules/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [Recurring]
+      operationId: updateRecurringRule
+      summary: Edit or end a recurring rule
+      description: |
+        Only the fields sent change, and the result is validated as a whole. Set `endDate` to end
+        the rule (nothing already posted is touched) and `null` to reopen it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UpdateRecurringRuleRequest" }
+            example: { endDate: 2026-12-31 }
+      responses:
+        "200":
+          description: The updated rule
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RecurringRule" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The new category is archived
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    delete:
+      tags: [Recurring]
+      operationId: deleteRecurringRule
+      summary: Delete a recurring rule
+      description: Transactions the rule generated are kept, without the link to the rule.
+      responses:
+        "204": { description: Deleted }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /transactions:
     get:
       tags: [Transactions]
@@ -751,6 +855,52 @@ components:
         name: { $ref: "#/components/schemas/CategoryName" }
         archived: { type: boolean }
 
+    RecurringRule:
+      type: object
+      required:
+        [id, categoryId, type, amountCents, description, frequency, dueDay, startDate, endDate]
+      properties:
+        id: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/TransactionType" }
+        amountCents: { $ref: "#/components/schemas/AmountCents" }
+        description: { $ref: "#/components/schemas/Description" }
+        frequency: { type: string, enum: [monthly, weekly, yearly] }
+        dueDay:
+          {
+            type: integer,
+            minimum: 1,
+            maximum: 31,
+            description: "Weekly: 1 (Monday) to 7 (Sunday).",
+          }
+        startDate: { type: string, format: date }
+        endDate: { type: [string, "null"], format: date, description: Included. Null while active. }
+    CreateRecurringRuleRequest:
+      type: object
+      additionalProperties: false
+      required: [type, amountCents, categoryId, frequency, dueDay, startDate]
+      properties:
+        type: { $ref: "#/components/schemas/TransactionType" }
+        amountCents: { $ref: "#/components/schemas/AmountCents" }
+        categoryId: { type: string, format: uuid }
+        description: { $ref: "#/components/schemas/Description" }
+        frequency: { type: string, enum: [monthly, weekly, yearly] }
+        dueDay: { type: integer, minimum: 1, maximum: 31 }
+        startDate: { type: string, format: date }
+        endDate: { type: [string, "null"], format: date }
+    UpdateRecurringRuleRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        type: { $ref: "#/components/schemas/TransactionType" }
+        amountCents: { $ref: "#/components/schemas/AmountCents" }
+        categoryId: { type: string, format: uuid }
+        description: { $ref: "#/components/schemas/Description" }
+        frequency: { type: string, enum: [monthly, weekly, yearly] }
+        dueDay: { type: integer, minimum: 1, maximum: 31 }
+        startDate: { type: string, format: date }
+        endDate: { type: [string, "null"], format: date }
     Transaction:
       type: object
       required:

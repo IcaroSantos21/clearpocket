@@ -6,5 +6,6 @@ export * from "./schemas/budget";
 export * from "./schemas/date";
 export * from "./schemas/money";
 export * from "./schemas/profile";
+export * from "./schemas/recurring";
 export * from "./schemas/category";
 export * from "./schemas/transaction";
