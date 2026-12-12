@@ -33,11 +33,12 @@ model User {
   createdAt           DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt           DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  sessions       Session[]
-  categories     Category[]
-  transactions   Transaction[]
-  budgets        Budget[]
-  recurringRules RecurringRule[]
+  sessions             Session[]
+  categories           Category[]
+  transactions         Transaction[]
+  budgets              Budget[]
+  recurringRules       RecurringRule[]
+  recurrenceExceptions RecurrenceException[]
 
   @@map("users")
 }
@@ -128,11 +129,32 @@ model RecurringRule {
   createdAt   DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category     Category              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   transactions Transaction[]
+  exceptions   RecurrenceException[]
 
   @@index([userId])
   @@index([categoryId])
   @@map("recurring_rules")
+}
+
+/// An edit or skip of one occurrence of a rule (ADR-001), found by the date the rule scheduled.
+model RecurrenceException {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  userId          String    @map("user_id") @db.Uuid
+  recurringRuleId String    @map("recurring_rule_id") @db.Uuid
+  originalDate    DateTime  @map("original_date") @db.Date
+  skipped         Boolean   @default(false)
+  amountCents     Int?      @map("amount_cents")
+  date            DateTime? @db.Date
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recurringRule RecurringRule @relation(fields: [recurringRuleId], references: [id], onDelete: Cascade)
+
+  @@unique([recurringRuleId, originalDate])
+  @@index([userId])
+  @@map("recurrence_exceptions")
 }

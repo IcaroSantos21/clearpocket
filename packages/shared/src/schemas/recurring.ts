@@ -72,7 +72,11 @@ export const MAX_OCCURRENCES_SPAN_DAYS = 365;
 const DAY_MS = 86_400_000;
 
 export const listOccurrencesQuerySchema = z
-  .strictObject({ from: isoDateSchema, to: isoDateSchema })
+  .strictObject({
+    from: isoDateSchema,
+    to: isoDateSchema,
+    includeSkipped: z.enum(["true", "false"]).default("false"),
+  })
   .superRefine(({ from, to }, context) => {
     const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;
     if (days < 0 || days > MAX_OCCURRENCES_SPAN_DAYS) {
@@ -83,3 +87,14 @@ export const listOccurrencesQuerySchema = z
       });
     }
   });
+
+/** The `:id` and `:originalDate` of the routes of one occurrence. */
+export const occurrenceParamsSchema = z.object({ id: z.uuid(), originalDate: isoDateSchema });
+
+/** Edit, skip or restore one occurrence. What is not sent stays as it was. */
+export const updateOccurrenceRequestSchema = z
+  .strictObject({ amountCents: amountCentsSchema, date: isoDateSchema, skipped: z.boolean() })
+  .partial()
+  .superRefine(requireChanges);
+
+export type UpdateOccurrenceRequest = z.infer<typeof updateOccurrenceRequestSchema>;

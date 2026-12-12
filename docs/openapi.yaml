@@ -511,8 +511,12 @@ paths:
         so asking twice never duplicates anything. An occurrence is identified by `ruleId` and
         `originalDate`. Ordered by `date`, then by rule. The period is inclusive and at most a
         year (**proposed**). Past occurrences are computed as well; consumers that forecast ask
-        from today on.
+        from today on. Edited occurrences keep their `originalDate` and show the new `date`
+        and `amountCents`. Skipped ones are left out unless `includeSkipped` is `true`.
       parameters:
+        - name: includeSkipped
+          in: query
+          schema: { type: boolean, default: false }
         - name: from
           in: query
           required: true
@@ -535,6 +539,57 @@ paths:
                     items: { $ref: "#/components/schemas/Occurrence" }
         "400": { $ref: "#/components/responses/ValidationError" }
         "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /recurring-rules/{id}/occurrences/{originalDate}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+      - name: originalDate
+        in: path
+        required: true
+        description: The date the rule scheduled, which identifies the occurrence.
+        schema: { type: string, format: date }
+    patch:
+      tags: [Recurring]
+      operationId: updateOccurrence
+      summary: Edit or skip one occurrence
+      description: |
+        Changes this occurrence only; the rule and the other occurrences stay as they are.
+        Fields not sent keep their value, `skipped: false` brings a skipped one back, and an
+        occurrence left with nothing different from its rule is no longer an exception.
+        A date the rule does not schedule is `NOT_FOUND`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              minProperties: 1
+              properties:
+                amountCents: { $ref: "#/components/schemas/AmountCents" }
+                date: { type: string, format: date }
+                skipped: { type: boolean }
+            example: { amountCents: 99900 }
+      responses:
+        "200":
+          description: The occurrence, skipped ones included
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Occurrence" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    delete:
+      tags: [Recurring]
+      operationId: resetOccurrence
+      summary: Forget the edits and the skip of one occurrence
+      responses:
+        "204": { description: The occurrence is what the rule says again }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/InternalError" }
 
   /recurring-rules/{id}:
@@ -893,7 +948,8 @@ components:
 
     Occurrence:
       type: object
-      required: [ruleId, originalDate, date, categoryId, type, amountCents, description]
+      required:
+        [ruleId, originalDate, date, categoryId, type, amountCents, description, edited, skipped]
       properties:
         ruleId: { type: string, format: uuid }
         originalDate: { type: string, format: date, description: The date the rule scheduled. }
@@ -902,6 +958,8 @@ components:
         type: { $ref: "#/components/schemas/TransactionType" }
         amountCents: { $ref: "#/components/schemas/AmountCents" }
         description: { $ref: "#/components/schemas/Description" }
+        edited: { type: boolean, description: Its amount or date differs from the rule's. }
+        skipped: { type: boolean }
     RecurringRule:
       type: object
       required:
