@@ -501,6 +501,42 @@ paths:
                 error: { code: CONFLICT, message: Category is archived }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /recurring-rules/occurrences:
+    get:
+      tags: [Recurring]
+      operationId: listOccurrences
+      summary: Occurrences of the rules in a period
+      description: |
+        Computed from the rules on every request, not stored ([ADR-001](adr/001-recurring-occurrences.md)),
+        so asking twice never duplicates anything. An occurrence is identified by `ruleId` and
+        `originalDate`. Ordered by `date`, then by rule. The period is inclusive and at most a
+        year (**proposed**). Past occurrences are computed as well; consumers that forecast ask
+        from today on.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: Occurrences, not paginated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Occurrence" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /recurring-rules/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -855,6 +891,17 @@ components:
         name: { $ref: "#/components/schemas/CategoryName" }
         archived: { type: boolean }
 
+    Occurrence:
+      type: object
+      required: [ruleId, originalDate, date, categoryId, type, amountCents, description]
+      properties:
+        ruleId: { type: string, format: uuid }
+        originalDate: { type: string, format: date, description: The date the rule scheduled. }
+        date: { type: string, format: date }
+        categoryId: { type: string, format: uuid }
+        type: { $ref: "#/components/schemas/TransactionType" }
+        amountCents: { $ref: "#/components/schemas/AmountCents" }
+        description: { $ref: "#/components/schemas/Description" }
     RecurringRule:
       type: object
       required:

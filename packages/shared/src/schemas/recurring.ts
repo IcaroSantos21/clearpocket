@@ -65,3 +65,21 @@ export const updateRecurringRuleRequestSchema = z
   .superRefine(requireChanges);
 
 export type UpdateRecurringRuleRequest = z.infer<typeof updateRecurringRuleRequestSchema>;
+
+/** Longest period of occurrences in one request, as the days between `from` and `to`. */
+export const MAX_OCCURRENCES_SPAN_DAYS = 365;
+
+const DAY_MS = 86_400_000;
+
+export const listOccurrencesQuerySchema = z
+  .strictObject({ from: isoDateSchema, to: isoDateSchema })
+  .superRefine(({ from, to }, context) => {
+    const days = (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;
+    if (days < 0 || days > MAX_OCCURRENCES_SPAN_DAYS) {
+      context.addIssue({
+        code: "custom",
+        path: ["to"],
+        message: "`to` must be from `from` up to a year after it",
+      });
+    }
+  });

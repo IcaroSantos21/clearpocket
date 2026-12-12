@@ -1,7 +1,9 @@
 import {
   createRecurringRuleRequestSchema,
+  listOccurrencesQuerySchema,
   updateRecurringRuleRequestSchema,
 } from "@clearpocket/shared";
+import { expandOccurrences } from "../../domain/occurrences";
 import type { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../lib/errors";
 import type { Database } from "../../lib/prisma";
@@ -95,4 +97,19 @@ export const deleteRecurringRule = async (db: Database, userId: string, id: stri
   // The transactions the rule generated stay: the database clears their link.
   const { count } = await db.recurringRule.deleteMany({ where: { id, userId } });
   if (count === 0) throw notFound();
+};
+
+/** Computed on the fly (ADR-001): nothing is stored, so asking again changes nothing. */
+export const listOccurrences = async (db: Database, userId: string, query: unknown) => {
+  const { from, to } = listOccurrencesQuerySchema.parse(query);
+  const rules = await db.recurringRule.findMany({
+    where: {
+      userId,
+      startDate: { lte: toDate(to) },
+      OR: [{ endDate: null }, { endDate: { gte: toDate(from) } }],
+    },
+    select: publicRule,
+  });
+
+  return { items: expandOccurrences(rules.map(toResponse), from, to) };
 };

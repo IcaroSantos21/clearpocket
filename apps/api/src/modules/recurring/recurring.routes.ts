@@ -5,6 +5,7 @@ import { requireSession } from "../auth/require-session";
 import {
   createRecurringRule,
   deleteRecurringRule,
+  listOccurrences,
   listRecurringRules,
   updateRecurringRule,
 } from "./recurring.service";
@@ -15,6 +16,11 @@ export const createRecurringRouter = (db: Database) => {
 
   router.get("/", async (_req, res) => {
     res.json(await listRecurringRules(db, res.locals.userId));
+  });
+
+  // Before `/:id`, which would take "occurrences" for an id.
+  router.get("/occurrences", async (req, res) => {
+    res.json(await listOccurrences(db, res.locals.userId, req.query));
   });
 
   router.post("/", async (req, res) => {
