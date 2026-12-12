@@ -164,4 +164,4 @@ Occurrences are [computed on the fly](adr/001-recurring-occurrences.md), not sto
 
 - **Exceptions** (`REC-04`): edits and skips need their own storage, keyed by rule and originally scheduled date.
 - **Posted occurrences** need that original date on the `Transaction`, so they are not counted twice.
-- **Meaning of `due_day`** depends on `frequency`: day of the month for monthly rules, weekday for weekly rules. Yearly rules also need a month, which can come from `start_date`.
+- **Meaning of `due_day`** depends on `frequency` (decided): day of the month for monthly and yearly rules (31 and 29 fall on the last day of shorter months), weekday for weekly rules, 1 (Monday) to 7 (Sunday). A yearly rule falls in the month of `start_date`. The API validates the weekday range; the database only checks 1 to 31.
