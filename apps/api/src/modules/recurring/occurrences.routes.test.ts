@@ -17,6 +17,8 @@ interface Occurrence {
   type: string;
   categoryId: string;
   description: string;
+  edited: boolean;
+  skipped: boolean;
 }
 
 const db = createPrismaClient(testDatabaseUrl());
@@ -69,9 +71,30 @@ describe("occurrences of recurring rules", () => {
     const items = await occurrences(users.ana, "2026-12-01", "2027-02-28");
 
     expect(items).toEqual([
-      { ruleId: id, originalDate: "2026-12-05", date: "2026-12-05", ...pick(rent) },
-      { ruleId: id, originalDate: "2027-01-05", date: "2027-01-05", ...pick(rent) },
-      { ruleId: id, originalDate: "2027-02-05", date: "2027-02-05", ...pick(rent) },
+      {
+        ruleId: id,
+        originalDate: "2026-12-05",
+        date: "2026-12-05",
+        edited: false,
+        skipped: false,
+        ...pick(rent),
+      },
+      {
+        ruleId: id,
+        originalDate: "2027-01-05",
+        date: "2027-01-05",
+        edited: false,
+        skipped: false,
+        ...pick(rent),
+      },
+      {
+        ruleId: id,
+        originalDate: "2027-02-05",
+        date: "2027-02-05",
+        edited: false,
+        skipped: false,
+        ...pick(rent),
+      },
     ]);
     expect(await db.transaction.count()).toBe(0);
   });

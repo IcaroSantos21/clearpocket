@@ -11,6 +11,8 @@ erDiagram
     User ||--o{ Transaction : has
     User ||--o{ Budget : sets
     User ||--o{ RecurringRule : defines
+    User ||--o{ RecurrenceException : has
+    RecurringRule ||--o{ RecurrenceException : adjusted-by
     Category ||--o{ Transaction : classifies
     Category ||--o{ Budget : limits
     Category ||--o{ RecurringRule : classifies
@@ -82,6 +84,18 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
     }
+
+    RecurrenceException {
+        uuid id PK
+        uuid user_id FK
+        uuid recurring_rule_id FK
+        date original_date "date the rule scheduled"
+        boolean skipped
+        int amount_cents "null keeps the rule's"
+        date date "null keeps the scheduled date"
+        timestamptz created_at
+        timestamptz updated_at
+    }
 ```
 
 ## Conventions
@@ -118,6 +132,7 @@ One table holds both kinds:
 | Category → Transaction | Restrict | A category with transactions cannot be deleted, only archived |
 | Category → RecurringRule | Restrict | Same reason |
 | Category → Budget | Cascade | A budget has no meaning without its category |
+| RecurringRule → RecurrenceException | Cascade | An exception has no meaning without its rule |
 | RecurringRule → Transaction | Set null | Deleting a rule keeps the past transactions it generated |
 
 ## Indexes
@@ -130,6 +145,7 @@ One table holds both kinds:
 | `transactions` | `(recurring_rule_id)` | Occurrences of a rule |
 | `budgets` | unique `(user_id, category_id, month)` | One limit per category per month |
 | `recurring_rules` | `(user_id)`, `(category_id)` | Listing and foreign key lookups |
+| `recurrence_exceptions` | unique `(recurring_rule_id, original_date)`, `(user_id)` | One exception per occurrence; period lookups |
 | `categories` | unique `(key)`, unique `(user_id, name)` | See above |
 | `users` | unique `(email)` | Login |
 
@@ -154,14 +170,15 @@ ALTER TABLE budgets         ADD CONSTRAINT budgets_limit_check          CHECK (l
 ALTER TABLE budgets         ADD CONSTRAINT budgets_month_check          CHECK (month ~ '^\d{4}-(0[1-9]|1[0-2])$');
 ALTER TABLE recurring_rules ADD CONSTRAINT recurring_rules_amount_check CHECK (amount_cents > 0);
 ALTER TABLE recurring_rules ADD CONSTRAINT recurring_rules_due_day_check CHECK (due_day BETWEEN 1 AND 31);
+ALTER TABLE recurrence_exceptions ADD CONSTRAINT recurrence_exceptions_amount_check CHECK (amount_cents IS NULL OR amount_cents > 0);
 ```
 
 The API validates the same rules with zod. The database constraints are the last line of defense if a bug lets bad data through.
 
 ## Recurrence (ADR-001)
 
-Occurrences are [computed on the fly](adr/001-recurring-occurrences.md), not stored. The schema does not support this fully yet:
+Occurrences are [computed on the fly](adr/001-recurring-occurrences.md), not stored. One part of the schema is still missing:
 
-- **Exceptions** (`REC-04`): edits and skips need their own storage, keyed by rule and originally scheduled date.
+- **Exceptions** (`REC-04`) are stored in `recurrence_exceptions`, keyed by rule and originally scheduled date. An exception for a date the rule no longer schedules (after a due day change, for example) stays but is ignored.
 - **Posted occurrences** need that original date on the `Transaction`, so they are not counted twice.
 - **Meaning of `due_day`** depends on `frequency` (decided): day of the month for monthly and yearly rules (31 and 29 fall on the last day of shorter months), weekday for weekly rules, 1 (Monday) to 7 (Sunday). A yearly rule falls in the month of `start_date`. The API validates the weekday range; the database only checks 1 to 31.
