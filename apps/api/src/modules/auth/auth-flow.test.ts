@@ -19,6 +19,8 @@ const protectedRoutes = [
   ["GET", "/categories"],
   ["POST", "/categories"],
   ["PATCH", "/categories/0199a1b2-0000-7000-8000-000000000001"],
+  ["GET", "/budgets?month=2026-12"],
+  ["PUT", "/budgets/0199a1b2-0000-7000-8000-000000000001/2026-12"],
   ["GET", "/transactions"],
   ["POST", "/transactions"],
   ["GET", "/transactions/0199a1b2-0000-7000-8000-000000000001"],

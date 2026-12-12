@@ -81,6 +81,8 @@ tags:
     description: User settings
   - name: Categories
     description: System and custom categories
+  - name: Budgets
+    description: Monthly limit per category and its consumption
   - name: Transactions
     description: Income and expenses
 
@@ -333,6 +335,109 @@ paths:
                 error: { code: FORBIDDEN, message: System categories cannot be changed }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/DuplicateCategory" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /budgets:
+    get:
+      tags: [Budgets]
+      operationId: listBudgets
+      summary: Consumption against the monthly limit of each category
+      description: |
+        One row per category the user can budget: the active ones except `INCOME`, plus archived
+        (and `INCOME`) ones that have a budget or spending in the month (**proposed**).
+        `spentCents` sums the **posted** expenses dated in the month (**proposed**: planned ones
+        are not spent yet). `percent` is rounded down and not capped. `state` is `none` without a
+        limit, `ok` below 80%, `nearLimit` from 80% up to and including 100%, and `exceeded`
+        above 100%. `remainingCents` is negative when exceeded.
+      parameters:
+        - name: month
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/Month" }
+      responses:
+        "200":
+          description: Rows for the month, not paginated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [month, items]
+                properties:
+                  month: { $ref: "#/components/schemas/Month" }
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/BudgetRow" }
+              example:
+                month: 2026-12
+                items:
+                  - category:
+                      {
+                        id: 0199a1b2-0000-7000-8000-000000000001,
+                        key: FOOD,
+                        name: null,
+                        archivedAt: null,
+                      }
+                    categoryId: 0199a1b2-0000-7000-8000-000000000001
+                    limitCents: 100000
+                    spentCents: 85000
+                    remainingCents: 15000
+                    percent: 85
+                    state: nearLimit
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /budgets/{categoryId}/{month}:
+    put:
+      tags: [Budgets]
+      operationId: setBudget
+      summary: Set the limit of a category for a month
+      description: |
+        Creates the budget, or replaces the limit if there is one (unique per user, category and
+        month). A category that is archived accepts only a change to a limit already set
+        (**proposed**).
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: month
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/Month" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [limitCents]
+              properties:
+                limitCents: { type: integer, minimum: 1, maximum: 2147483647 }
+            example: { limitCents: 100000 }
+      responses:
+        "200":
+          description: The budget
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Budget" }
+              example:
+                {
+                  categoryId: 0199a1b2-0000-7000-8000-000000000001,
+                  month: 2026-12,
+                  limitCents: 100000,
+                }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: The category is archived
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+              example:
+                error: { code: CONFLICT, message: Category is archived }
         "500": { $ref: "#/components/responses/InternalError" }
 
   /transactions:
@@ -599,6 +704,28 @@ components:
           pattern: "^[A-Z]{3}$"
         openingBalanceCents: { $ref: "#/components/schemas/OpeningBalance" }
 
+    Month:
+      type: string
+      pattern: "^(?!0000)\\d{4}-(0[1-9]|1[0-2])$"
+      example: 2026-12
+    Budget:
+      type: object
+      required: [categoryId, month, limitCents]
+      properties:
+        categoryId: { type: string, format: uuid }
+        month: { $ref: "#/components/schemas/Month" }
+        limitCents: { type: integer, minimum: 1 }
+    BudgetRow:
+      type: object
+      required: [category, categoryId, limitCents, spentCents, remainingCents, percent, state]
+      properties:
+        category: { $ref: "#/components/schemas/Category" }
+        categoryId: { type: string, format: uuid }
+        limitCents: { type: [integer, "null"] }
+        spentCents: { type: integer, minimum: 0 }
+        remainingCents: { type: [integer, "null"], description: Negative when exceeded. }
+        percent: { type: [integer, "null"], minimum: 0 }
+        state: { type: string, enum: [none, ok, nearLimit, exceeded] }
     Category:
       type: object
       description: System categories have a `key` and no `name`; custom ones the opposite.
