@@ -76,7 +76,27 @@
     }
   },
   "budgets": {
-    "title": "Orçamentos"
+    "title": "Orçamentos",
+    "month": "Mês",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "state": {
+      "nearLimit": "Perto do limite",
+      "exceeded": "Estourado"
+    },
+    "percentUsed": "{{percent}}% usado",
+    "spentOf": "{{spent}} de {{limit}}",
+    "left": "Restam {{amount}}",
+    "over": "{{amount}} acima",
+    "noLimit": "Sem limite definido. Gasto: {{spent}}.",
+    "setLimit": "Definir limite",
+    "editLimit": "Editar limite",
+    "setLimitName": "Definir limite de {{name}}",
+    "editLimitName": "Editar limite de {{name}}",
+    "limitOf": "Limite mensal de {{name}}",
+    "errors": {
+      "limit": "Informe um limite maior que zero."
+    }
   },
   "recurring": {
     "title": "Contas recorrentes"

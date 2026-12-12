@@ -76,7 +76,27 @@
     }
   },
   "budgets": {
-    "title": "Budgets"
+    "title": "Budgets",
+    "month": "Month",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "state": {
+      "nearLimit": "Near limit",
+      "exceeded": "Exceeded"
+    },
+    "percentUsed": "{{percent}}% used",
+    "spentOf": "{{spent}} of {{limit}}",
+    "left": "{{amount}} left",
+    "over": "{{amount}} over",
+    "noLimit": "No limit set. Spent {{spent}}.",
+    "setLimit": "Set limit",
+    "editLimit": "Edit limit",
+    "setLimitName": "Set limit for {{name}}",
+    "editLimitName": "Edit limit for {{name}}",
+    "limitOf": "Monthly limit for {{name}}",
+    "errors": {
+      "limit": "Enter a limit greater than zero."
+    }
   },
   "recurring": {
     "title": "Recurring items"
