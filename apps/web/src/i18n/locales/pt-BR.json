@@ -99,7 +99,63 @@
     }
   },
   "recurring": {
-    "title": "Contas recorrentes"
+    "title": "Contas recorrentes",
+    "new": "Nova conta recorrente",
+    "fields": {
+      "frequency": "Frequência",
+      "dueDay": "Dia do mês",
+      "weekday": "Dia da semana",
+      "startDate": "Começa em",
+      "endDate": "Termina em"
+    },
+    "frequency": {
+      "monthly": "Mensal",
+      "weekly": "Semanal",
+      "yearly": "Anual"
+    },
+    "weekdays": {
+      "1": "Segunda-feira",
+      "2": "Terça-feira",
+      "3": "Quarta-feira",
+      "4": "Quinta-feira",
+      "5": "Sexta-feira",
+      "6": "Sábado",
+      "7": "Domingo"
+    },
+    "summary": {
+      "monthly": "Mensal, dia {{day}}",
+      "weekly": "Semanal, toda {{weekday}}",
+      "yearly": "Anual, {{day}} de {{month}}"
+    },
+    "upcoming": {
+      "title": "Próximos {{days}} dias",
+      "empty": "Nada vence neste período.",
+      "edited": "Editada",
+      "skip": "Pular",
+      "editName": "Editar {{name}} (só esta ocorrência)",
+      "skipName": "Pular {{name}} (só esta ocorrência)"
+    },
+    "rules": {
+      "title": "Suas regras",
+      "empty": "Você ainda não tem contas recorrentes.",
+      "ended": "Encerrada",
+      "endsOn": "termina em {{date}}",
+      "editName": "Editar regra {{name}}"
+    },
+    "occurrence": {
+      "editTitle": "Editar esta ocorrência",
+      "onlyThis": "Só esta ocorrência muda. A regra e as outras ocorrências ficam como estão."
+    },
+    "form": {
+      "createTitle": "Nova conta recorrente",
+      "editTitle": "Editar conta recorrente",
+      "endHint": "Deixe vazio enquanto continuar. Encerrar uma regra mantém o que já foi lançado.",
+      "confirmDelete": "Excluir esta regra? As transações que ela já gerou são mantidas."
+    },
+    "errors": {
+      "dueDay": "Informe um dia de 1 a 31.",
+      "endDate": "O fim não pode ser antes do início."
+    }
   },
   "projection": {
     "title": "Projeção"

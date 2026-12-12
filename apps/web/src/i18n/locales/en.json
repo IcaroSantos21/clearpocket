@@ -99,7 +99,63 @@
     }
   },
   "recurring": {
-    "title": "Recurring items"
+    "title": "Recurring items",
+    "new": "New recurring item",
+    "fields": {
+      "frequency": "Frequency",
+      "dueDay": "Day of the month",
+      "weekday": "Weekday",
+      "startDate": "Starts on",
+      "endDate": "Ends on"
+    },
+    "frequency": {
+      "monthly": "Monthly",
+      "weekly": "Weekly",
+      "yearly": "Yearly"
+    },
+    "weekdays": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "summary": {
+      "monthly": "Monthly, day {{day}}",
+      "weekly": "Weekly, on {{weekday}}",
+      "yearly": "Yearly, {{month}} {{day}}"
+    },
+    "upcoming": {
+      "title": "Next {{days}} days",
+      "empty": "Nothing is due in this period.",
+      "edited": "Edited",
+      "skip": "Skip",
+      "editName": "Edit {{name}} (this occurrence only)",
+      "skipName": "Skip {{name}} (this occurrence only)"
+    },
+    "rules": {
+      "title": "Your rules",
+      "empty": "You have no recurring items yet.",
+      "ended": "Ended",
+      "endsOn": "ends {{date}}",
+      "editName": "Edit rule {{name}}"
+    },
+    "occurrence": {
+      "editTitle": "Edit this occurrence",
+      "onlyThis": "Only this occurrence changes. The rule and the other occurrences stay as they are."
+    },
+    "form": {
+      "createTitle": "New recurring item",
+      "editTitle": "Edit recurring item",
+      "endHint": "Leave empty while it goes on. Ending a rule keeps what was already posted.",
+      "confirmDelete": "Delete this rule? Transactions it already generated are kept."
+    },
+    "errors": {
+      "dueDay": "Enter a day from 1 to 31.",
+      "endDate": "The end cannot be before the start."
+    }
   },
   "projection": {
     "title": "Projection"

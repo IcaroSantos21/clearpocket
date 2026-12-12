@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { formatDate, formatMoney, formatMonth } from "./format";
+import { formatDate, formatMoney, formatMonth, formatMonthName } from "./format";
 
 export function useFormatters() {
   const { i18n } = useTranslation();
@@ -9,5 +9,6 @@ export function useFormatters() {
     money: (amountCents: number, currency?: string) => formatMoney(amountCents, locale, currency),
     date: (isoDate: string) => formatDate(isoDate, locale),
     month: (month: string) => formatMonth(month, locale),
+    monthName: (isoDate: string) => formatMonthName(isoDate, locale),
   };
 }
