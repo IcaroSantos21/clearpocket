@@ -22,6 +22,7 @@ const protectedRoutes = [
   ["GET", "/budgets?month=2026-12"],
   ["PUT", "/budgets/0199a1b2-0000-7000-8000-000000000001/2026-12"],
   ["GET", "/recurring-rules"],
+  ["GET", "/recurring-rules/occurrences?from=2026-12-01&to=2026-12-31"],
   ["POST", "/recurring-rules"],
   ["PATCH", "/recurring-rules/0199a1b2-0000-7000-8000-000000000001"],
   ["DELETE", "/recurring-rules/0199a1b2-0000-7000-8000-000000000001"],
