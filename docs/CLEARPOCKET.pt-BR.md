@@ -237,6 +237,8 @@ safeToSpend = balance + incomeUntilHorizon - expensesUntilHorizon
 - `expensesUntilHorizon`: despesas previstas com data até o horizonte
 - `horizonDate`: onde o cálculo termina
 
+Os itens previstos são as transações `planned` gravadas, inclusive as vencidas, e as ocorrências de regras recorrentes de hoje em diante. Uma ocorrência passada não é contada, porque ainda não é possível marcá-la como paga (ver [ADR-001](adr/001-recurring-occurrences.md)). A próxima receita cadastrada é a primeira com data depois de hoje.
+
 **Data de horizonte**
 
 - Se existe uma próxima receita cadastrada, o horizonte é o dia **anterior** a ela.

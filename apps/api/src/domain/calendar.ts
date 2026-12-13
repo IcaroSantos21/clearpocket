@@ -13,3 +13,7 @@ export const endOfMonth = (isoDate: string, months = 0): string => {
   // Day 0 of a month is the last day of the one before it.
   return toIso(Date.UTC(year, month + months, 0));
 };
+
+/** Negative when `to` is before `from`. */
+export const daysBetween = (from: string, to: string): number =>
+  (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;

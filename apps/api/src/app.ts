@@ -6,9 +6,11 @@ import { logger as defaultLogger } from "./lib/logger";
 import type { Database } from "./lib/prisma";
 import { errorHandler } from "./middleware/error-handler";
 import { notFound } from "./middleware/not-found";
+import { createAlertsRouter } from "./modules/alerts/alerts.routes";
 import { createAuthRouter } from "./modules/auth/auth.routes";
 import { createBudgetsRouter } from "./modules/budgets/budgets.routes";
 import { createCategoriesRouter } from "./modules/categories/categories.routes";
+import { createDashboardRouter } from "./modules/dashboard/dashboard.routes";
 import { healthRouter } from "./modules/health/health.routes";
 import { createRecurringRouter } from "./modules/recurring/recurring.routes";
 import { createTransactionsRouter } from "./modules/transactions/transactions.routes";
@@ -40,6 +42,8 @@ export const createApp = ({ db, logger = defaultLogger }: AppDependencies) => {
   api.use("/budgets", createBudgetsRouter(db));
   api.use("/recurring-rules", createRecurringRouter(db));
   api.use("/transactions", createTransactionsRouter(db));
+  api.use("/dashboard", createDashboardRouter(db));
+  api.use("/alerts", createAlertsRouter(db));
   app.use("/api/v1", api);
 
   app.use(notFound);

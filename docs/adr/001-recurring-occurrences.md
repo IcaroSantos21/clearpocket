@@ -38,6 +38,6 @@ Occurrences are **computed on the fly**. Unchanged occurrences are not stored.
 To decide before implementing the recurring slice:
 
 - The schema for exceptions and for the original scheduled date.
-- Whether a past occurrence that was never posted or skipped still counts as an expense or income.
+- ~~Whether a past occurrence that was never posted or skipped still counts as an expense or income.~~ Decided on 2026-12-13: it does not. Balance, safe-to-spend, alerts and the dashboard take occurrences from today on. Revisit when an occurrence can be marked as posted.
 - Whether editing a rule changes past occurrences that were never posted.
 - The meaning of `dueDay` for weekly and yearly rules (see [`erd.md`](../erd.md)).

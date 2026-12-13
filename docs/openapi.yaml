@@ -4,7 +4,8 @@ info:
   title: ClearPocket API
   version: 0.1.0
   description: |
-    Contract for Phase 1 (authentication and profile) and Phase 2 (categories and transactions).
+    Contract for Phase 1 (authentication and profile), Phase 2 (categories and transactions) and
+    Phase 5 (dashboard and alerts).
     Business rules are in `CLEARPOCKET.md`; decisions are in `adr/`.
 
     ## Conventions
@@ -87,6 +88,10 @@ tags:
     description: Rules for recurring income and expenses
   - name: Transactions
     description: Income and expenses
+  - name: Dashboard
+    description: Balance, safe-to-spend and monthly figures
+  - name: Alerts
+    description: Contextual notifications as data
 
 security:
   - sessionCookie: []
@@ -800,6 +805,91 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /dashboard/summary:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboardSummary
+      summary: Balance, month totals and upcoming bills
+      description: |
+        `balanceCents` is the opening balance plus posted income minus posted expenses.
+        `incomeCents` and `expensesCents` sum what is **posted** in the month of `today`
+        (**proposed**). `upcomingBills` holds at most 10 planned expenses due in the next 30 days
+        or overdue, by due date (**proposed**): stored planned transactions and occurrences of
+        recurring rules dated from `today` on. A past occurrence is never counted, because it
+        cannot be marked as posted yet ([ADR-001](adr/001-recurring-occurrences.md)).
+      parameters:
+        - $ref: "#/components/parameters/Today"
+      responses:
+        "200":
+          description: The summary
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DashboardSummary" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /dashboard/safe-to-spend:
+    get:
+      tags: [Dashboard]
+      operationId: getSafeToSpend
+      summary: Money free until the horizon date
+      description: |
+        Spec §8.1. The next income is the first planned one dated after `today`; the horizon is
+        the day before it, or the last day of the next month without one. The result can be
+        negative and is not clamped. Planned items are the same as in the summary.
+      parameters:
+        - $ref: "#/components/parameters/Today"
+      responses:
+        "200":
+          description: The value and what it was computed from
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SafeToSpend" }
+              example:
+                safeToSpendCents: 30000
+                horizonDate: 2026-12-29
+                horizonRule: nextIncome
+                balanceCents: 90000
+                incomeCents: 0
+                expensesCents: 60000
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /alerts:
+    get:
+      tags: [Alerts]
+      operationId: listAlerts
+      summary: Active alerts, most severe first
+      description: |
+        Triggers are in spec §8.4. **Proposed**: the severity of each type; the window of
+        `BALANCE_BELOW_ZERO` ends with the next month and overdue items apply on `today`; the next
+        month of `NO_UPCOMING_INCOME` is the next calendar month; budgets are those of the month
+        of `today`.
+      parameters:
+        - $ref: "#/components/parameters/Today"
+      responses:
+        "200":
+          description: Alerts, not paginated
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: "#/components/schemas/Alert" }
+              example:
+                items:
+                  - type: NO_UPCOMING_INCOME
+                    severity: info
+                    params: { month: 2027-01 }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
 components:
   securitySchemes:
     sessionCookie:
@@ -814,6 +904,13 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    Today:
+      name: today
+      in: query
+      description: |
+        The date where the user is, from 1970-01-01 to 9000-12-31. The server's UTC date when left
+        out (**proposed**).
+      schema: { type: string, format: date }
 
   headers:
     CsrfToken:
@@ -824,6 +921,64 @@ components:
       schema: { type: string }
 
   schemas:
+    UpcomingBill:
+      type: object
+      required: [date, days, amountCents, categoryId, description, ruleId, transactionId]
+      properties:
+        date: { type: string, format: date }
+        days: { type: integer, description: Days from today; negative when overdue. }
+        amountCents: { type: integer }
+        categoryId: { type: string, format: uuid }
+        description: { type: string }
+        ruleId: { type: [string, "null"], format: uuid }
+        transactionId:
+          type: [string, "null"]
+          format: uuid
+          description: Null for a computed occurrence.
+    DashboardSummary:
+      type: object
+      required: [today, month, balanceCents, incomeCents, expensesCents, upcomingBills]
+      properties:
+        today: { type: string, format: date }
+        month: { type: string, description: "`YYYY-MM`" }
+        balanceCents: { type: integer }
+        incomeCents: { type: integer }
+        expensesCents: { type: integer }
+        upcomingBills:
+          type: array
+          items: { $ref: "#/components/schemas/UpcomingBill" }
+    SafeToSpend:
+      type: object
+      required:
+        [safeToSpendCents, horizonDate, horizonRule, balanceCents, incomeCents, expensesCents]
+      properties:
+        safeToSpendCents: { type: integer }
+        horizonDate: { type: string, format: date }
+        horizonRule: { type: string, enum: [nextIncome, endOfNextMonth] }
+        balanceCents: { type: integer }
+        incomeCents: { type: integer }
+        expensesCents: { type: integer }
+    Alert:
+      type: object
+      required: [type, severity, params]
+      properties:
+        type:
+          type: string
+          enum:
+            [
+              BALANCE_BELOW_ZERO,
+              BUDGET_NEAR_LIMIT,
+              BUDGET_EXCEEDED,
+              BILL_DUE_SOON,
+              NO_UPCOMING_INCOME,
+            ]
+        severity: { type: string, enum: [info, warning, critical] }
+        params:
+          type: object
+          description: |
+            `BALANCE_BELOW_ZERO`: `date`, `balanceCents`, `windowEnd`. Budget types: `categoryId`,
+            `month`, `percent`, `spentCents`, `limitCents`. `BILL_DUE_SOON`: as `UpcomingBill`.
+            `NO_UPCOMING_INCOME`: `month`.
     Email:
       type: string
       format: email
