@@ -8,6 +8,7 @@ const PATHS = {
   insights: "M5 20v-8M12 20V4M19 20v-5",
   settings:
     "M4 7h10M18 7h2M4 17h2M10 17h10M16 5a2 2 0 1 0 0 4 2 2 0 0 0 0-4M8 15a2 2 0 1 0 0 4 2 2 0 0 0 0-4",
+  logout: "M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9",
 } as const;
 
 export type NavIconName = keyof typeof PATHS;
