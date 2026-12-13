@@ -62,6 +62,17 @@ export interface SafeToSpend {
 /** A planned expense still to pay. `days` is negative when it is overdue. */
 export type UpcomingBill = BillAlertParams;
 
+export interface MonthTotals {
+  month: string;
+  incomeCents: number;
+  expensesCents: number;
+}
+
+export interface CategorySpending {
+  categoryId: string;
+  spentCents: number;
+}
+
 export interface DashboardSummary {
   today: string;
   month: string;
@@ -70,4 +81,8 @@ export interface DashboardSummary {
   incomeCents: number;
   expensesCents: number;
   upcomingBills: UpcomingBill[];
+  /** The last 6 months up to `month`, oldest first. Posted only. */
+  months: MonthTotals[];
+  /** Posted expenses of `month`, the largest first. */
+  categories: CategorySpending[];
 }

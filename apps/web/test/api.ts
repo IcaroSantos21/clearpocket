@@ -47,6 +47,8 @@ export const summary = {
   incomeCents: 0,
   expensesCents: 0,
   upcomingBills: [],
+  months: [],
+  categories: [],
 };
 
 export const safeToSpend = {

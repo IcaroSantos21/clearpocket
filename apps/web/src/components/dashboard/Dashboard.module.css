@@ -155,6 +155,10 @@
   color: var(--color-negative);
 }
 
+.half {
+  grid-column: span 3;
+}
+
 .failure {
   display: grid;
   justify-items: start;

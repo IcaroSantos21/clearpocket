@@ -41,6 +41,16 @@
       "incomeLink": "See income",
       "expenses": "Expenses this month",
       "expensesLink": "See expenses"
+    },
+    "charts": {
+      "monthly": "Income and expenses",
+      "categories": "Spending by category",
+      "month": "Month",
+      "expenses": "Expenses",
+      "otherCategories": "Other categories",
+      "noSpending": "Nothing spent this month yet.",
+      "noMonths": "No income or expenses in this period yet.",
+      "budgetsLink": "See budgets"
     }
   },
   "transactions": {

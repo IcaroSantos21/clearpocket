@@ -12,6 +12,13 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.dispatchEvent(new Event("close"));
 };
 
+// jsdom lays nothing out, so there is no size to observe; the charts only need the class to exist.
+globalThis.ResizeObserver ??= class {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+};
+
 beforeEach(async () => {
   await i18n.changeLanguage("en");
 });
