@@ -51,6 +51,15 @@
       "noSpending": "Nenhum gasto neste mês ainda.",
       "noMonths": "Sem receitas ou despesas neste período ainda.",
       "budgetsLink": "Ver orçamentos"
+    },
+    "bills": {
+      "title": "Próximas contas",
+      "empty": "Nenhuma conta nos próximos 30 dias.",
+      "today": "Vence hoje",
+      "inDays_one": "Vence em {{count}} dia",
+      "inDays_other": "Vence em {{count}} dias",
+      "overdue_one": "Vencida há {{count}} dia",
+      "overdue_other": "Vencida há {{count}} dias"
     }
   },
   "transactions": {
@@ -284,6 +293,25 @@
       "EDUCATION": "Educação",
       "INCOME": "Renda",
       "OTHER": "Outros"
+    }
+  },
+  "alerts": {
+    "title": "Avisos",
+    "unavailable": "Não foi possível carregar os avisos.",
+    "dismissName": "Dispensar: {{message}}",
+    "severity": {
+      "critical": "Crítico",
+      "warning": "Atenção",
+      "info": "Aviso"
+    },
+    "message": {
+      "BALANCE_BELOW_ZERO": "A previsão é que seu saldo chegue a {{amount}} em {{date}}.",
+      "BUDGET_NEAR_LIMIT": "{{category}} está em {{percent}}% do orçamento: {{spent}} de {{limit}}.",
+      "BUDGET_EXCEEDED": "{{category}} estourou o orçamento: {{spent}} de {{limit}}.",
+      "BILL_DUE_TODAY": "{{name}} ({{amount}}) vence hoje.",
+      "BILL_DUE_SOON_one": "{{name}} ({{amount}}) vence em {{count}} dia.",
+      "BILL_DUE_SOON_other": "{{name}} ({{amount}}) vence em {{count}} dias.",
+      "NO_UPCOMING_INCOME": "Nenhuma receita cadastrada para {{month}}."
     }
   }
 }

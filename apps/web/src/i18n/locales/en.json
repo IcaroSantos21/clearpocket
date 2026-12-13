@@ -51,6 +51,15 @@
       "noSpending": "Nothing spent this month yet.",
       "noMonths": "No income or expenses in this period yet.",
       "budgetsLink": "See budgets"
+    },
+    "bills": {
+      "title": "Upcoming bills",
+      "empty": "No bills in the next 30 days.",
+      "today": "Due today",
+      "inDays_one": "Due in {{count}} day",
+      "inDays_other": "Due in {{count}} days",
+      "overdue_one": "Overdue by {{count}} day",
+      "overdue_other": "Overdue by {{count}} days"
     }
   },
   "transactions": {
@@ -284,6 +293,25 @@
       "EDUCATION": "Education",
       "INCOME": "Income",
       "OTHER": "Other"
+    }
+  },
+  "alerts": {
+    "title": "Alerts",
+    "unavailable": "Alerts could not be loaded.",
+    "dismissName": "Dismiss: {{message}}",
+    "severity": {
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Notice"
+    },
+    "message": {
+      "BALANCE_BELOW_ZERO": "Your balance is forecast to reach {{amount}} on {{date}}.",
+      "BUDGET_NEAR_LIMIT": "{{category}} is at {{percent}}% of its budget: {{spent}} of {{limit}}.",
+      "BUDGET_EXCEEDED": "{{category}} is over its budget: {{spent}} of {{limit}}.",
+      "BILL_DUE_TODAY": "{{name}} ({{amount}}) is due today.",
+      "BILL_DUE_SOON_one": "{{name}} ({{amount}}) is due in {{count}} day.",
+      "BILL_DUE_SOON_other": "{{name}} ({{amount}}) is due in {{count}} days.",
+      "NO_UPCOMING_INCOME": "No income is registered for {{month}}."
     }
   }
 }

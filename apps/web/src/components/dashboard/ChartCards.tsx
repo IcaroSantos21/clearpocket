@@ -26,7 +26,7 @@ export function ChartCards() {
         to="/transactions"
         linkLabel={t("dashboard.summary.balanceLink")}
         icon="insights"
-        className={styles.half}
+        className={styles.third}
       >
         <QueryState query={query}>
           {({ months }) =>
@@ -46,7 +46,7 @@ export function ChartCards() {
         to="/budgets"
         linkLabel={t("dashboard.charts.budgetsLink")}
         icon="budgets"
-        className={styles.half}
+        className={styles.third}
       >
         <QueryState query={query}>
           {({ categories }) =>

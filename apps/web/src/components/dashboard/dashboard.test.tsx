@@ -158,4 +158,109 @@ describe("dashboard", () => {
 
     expect(await card.findByText("R$12.34")).toBeTruthy();
   });
+
+  const alerts = [
+    {
+      type: "BALANCE_BELOW_ZERO",
+      severity: "critical",
+      params: { date: "2026-12-25", balanceCents: -10_000, windowEnd: "2027-01-31" },
+    },
+    {
+      type: "BILL_DUE_SOON",
+      severity: "warning",
+      params: {
+        date: "2026-12-12",
+        days: 2,
+        amountCents: 12_000,
+        categoryId: String(categories[1]?.id),
+        description: "Rent",
+        ruleId: null,
+        transactionId: "t1",
+      },
+    },
+    {
+      type: "BUDGET_EXCEEDED",
+      severity: "warning",
+      params: {
+        categoryId: String(categories[0]?.id),
+        month: "2026-12",
+        percent: 110,
+        spentCents: 11_000,
+        limitCents: 10_000,
+      },
+    },
+    { type: "NO_UPCOMING_INCOME", severity: "info", params: { month: "2027-01" } },
+  ];
+  const withAlerts = { "GET /alerts": () => json(200, { items: alerts }) };
+  const messages = () =>
+    region("Alerts")
+      .getAllByRole("listitem")
+      .map((item) => item.querySelector("p")?.textContent);
+
+  it("translates each alert from its type and params", async () => {
+    await open(withAlerts);
+    await screen.findByRole("region", { name: "Alerts" });
+    await region("Alerts").findByText(/Food/);
+
+    expect(messages()).toEqual([
+      "Critical: Your balance is forecast to reach −R$100.00 on Dec 25, 2026.",
+      "Warning: Rent (R$120.00) is due in 2 days.",
+      "Warning: Food is over its budget: R$110.00 of R$100.00.",
+      "Notice: No income is registered for January 2027.",
+    ]);
+  });
+
+  it("dismisses what is not critical, and remembers it", async () => {
+    const { actor, unmount } = await open(withAlerts);
+    await screen.findByRole("region", { name: "Alerts" });
+
+    const buttons = region("Alerts").getAllByRole("button", { name: /Dismiss/ });
+    expect(buttons).toHaveLength(3);
+    await actor.click(buttons[0] as HTMLElement);
+    expect(region("Alerts").queryByText(/due in 2 days/)).toBeNull();
+
+    unmount();
+    await open(withAlerts);
+    await screen.findByRole("region", { name: "Alerts" });
+    expect(region("Alerts").queryByText(/due in 2 days/)).toBeNull();
+    expect(region("Alerts").getByText(/forecast/)).toBeTruthy();
+  });
+
+  it("has no banner without alerts", async () => {
+    await open();
+    await region("Upcoming bills").findByText("No bills in the next 30 days.");
+
+    expect(screen.queryByRole("region", { name: "Alerts" })).toBeNull();
+  });
+
+  it("lists the upcoming bills by due date, saying how near each is", async () => {
+    const bill = (date: string, days: number, description: string) => ({
+      date,
+      days,
+      description,
+      amountCents: 1_000,
+      categoryId: String(categories[1]?.id),
+      ruleId: null,
+      transactionId: date,
+    });
+    await open({
+      "GET /dashboard/summary": () =>
+        json(200, {
+          ...summary,
+          upcomingBills: [
+            bill("2026-12-09", -1, "Water"),
+            bill("2026-12-10", 0, "Gas"),
+            bill("2026-12-20", 10, ""),
+          ],
+        }),
+    });
+    const card = region("Upcoming bills");
+
+    await card.findByText("Water");
+    expect(card.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "WaterOverdue by 1 day · Dec 9, 2026R$10.00",
+      "GasDue today · Dec 10, 2026R$10.00",
+      "HousingDue in 10 days · Dec 20, 2026R$10.00",
+    ]);
+  });
 });
