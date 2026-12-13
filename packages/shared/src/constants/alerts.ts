@@ -10,7 +10,7 @@ export type AlertType = (typeof ALERT_TYPES)[number];
 
 export const ALERT_SEVERITIES = ["info", "warning", "critical"] as const;
 
-export type AlertSeverities = (typeof ALERT_SEVERITIES)[number];
+export type AlertSeverity = (typeof ALERT_SEVERITIES)[number];
 
 export const ALERT_THRESHOLDS = {
   budgetNearLimitPercent: 80,
