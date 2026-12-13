@@ -106,6 +106,29 @@ describe("GET /dashboard/summary", () => {
     });
   });
 
+  it("has the last six months and the month's spending by category", async () => {
+    await transaction(users.ana, { type: "income", amountCents: 9_000, date: "2026-07-01" });
+    await transaction(users.ana, { amountCents: 8_000, date: "2026-06-30" });
+    await transaction(users.ana, { categoryId: FOOD, amountCents: 500, date: "2026-12-02" });
+    await transaction(users.ana, { categoryId: FOOD, amountCents: 700, date: "2026-12-09" });
+    await transaction(users.ana, { amountCents: 1_000, date: "2026-12-09" });
+    await transaction(users.ana, { status: "planned", amountCents: 4_000, date: "2026-12-09" });
+    await transaction(users.bia, { amountCents: 6_000, date: "2026-12-09" });
+
+    const summary = await get<{ months: unknown[]; categories: unknown[] }>(
+      users.ana,
+      `/dashboard/summary?today=${TODAY}`,
+    );
+
+    expect(summary.months).toHaveLength(6);
+    expect(summary.months[0]).toEqual({ month: "2026-07", incomeCents: 9_000, expensesCents: 0 });
+    expect(summary.months[5]).toEqual({ month: "2026-12", incomeCents: 0, expensesCents: 2_200 });
+    expect(summary.categories).toEqual([
+      { categoryId: FOOD, spentCents: 1_200 },
+      { categoryId: HOUSING, spentCents: 1_000 },
+    ]);
+  });
+
   it("is all zeros for an empty account, whatever others have", async () => {
     await openingBalance(users.bia, 500_000);
     await transaction(users.bia, { status: "planned", date: "2026-12-20" });

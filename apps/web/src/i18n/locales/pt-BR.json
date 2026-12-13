@@ -41,6 +41,16 @@
       "incomeLink": "Ver receitas",
       "expenses": "Despesas do mês",
       "expensesLink": "Ver despesas"
+    },
+    "charts": {
+      "monthly": "Receitas e despesas",
+      "categories": "Gastos por categoria",
+      "month": "Mês",
+      "expenses": "Despesas",
+      "otherCategories": "Outras categorias",
+      "noSpending": "Nenhum gasto neste mês ainda.",
+      "noMonths": "Sem receitas ou despesas neste período ainda.",
+      "budgetsLink": "Ver orçamentos"
     }
   },
   "transactions": {

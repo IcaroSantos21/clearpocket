@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { apiError, json, safeToSpend, stubApi, summary, user } from "../../../test/api";
+import { apiError, categories, json, safeToSpend, stubApi, summary, user } from "../../../test/api";
 import { renderApp } from "../../../test/render";
 
 const loggedIn = () => json(200, user, { "X-CSRF-Token": "token-1" });
@@ -79,6 +79,68 @@ describe("dashboard", () => {
     expect(await region("Current balance").findByText("−R$50.00")).toBeTruthy();
     expect(region("Income this month").getByText("R$3,000.00")).toBeTruthy();
     expect(region("Expenses this month").getByText("R$400.00")).toBeTruthy();
+  });
+
+  it("tables the income and expenses of each month behind the chart", async () => {
+    await open({
+      "GET /dashboard/summary": () =>
+        json(200, {
+          ...summary,
+          months: [
+            { month: "2026-11", incomeCents: 0, expensesCents: 12_000 },
+            { month: "2026-12", incomeCents: 300_000, expensesCents: 40_000 },
+          ],
+        }),
+    });
+
+    const table = await region("Income and expenses").findByRole("table");
+    const rows = within(table)
+      .getAllByRole("row")
+      .map((row) => [...row.querySelectorAll("th, td")].map((cell) => cell.textContent));
+    expect(rows).toEqual([
+      ["Month", "Income", "Expenses"],
+      ["November 2026", "R$0.00", "R$120.00"],
+      ["December 2026", "R$3,000.00", "R$400.00"],
+    ]);
+  });
+
+  it("ranks the spending by category, with its share, and folds the rest", async () => {
+    const id = (n: number) => String(categories[n]?.id);
+    await open({
+      "GET /dashboard/summary": () =>
+        json(200, {
+          ...summary,
+          categories: [
+            { categoryId: id(0), spentCents: 5_000 },
+            { categoryId: id(1), spentCents: 2_000 },
+            { categoryId: id(2), spentCents: 1_500 },
+            { categoryId: id(3), spentCents: 1_000 },
+            { categoryId: "gone-1", spentCents: 300 },
+            { categoryId: "gone-2", spentCents: 200 },
+          ],
+        }),
+    });
+    const card = region("Spending by category");
+
+    await card.findByText("Food");
+    expect(card.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+      "1Food50%R$50.00",
+      "2Housing20%R$20.00",
+      "3Pets15%R$15.00",
+      "4Old gym10%R$10.00",
+      "5Other categories5%R$5.00",
+    ]);
+  });
+
+  it("says when there is nothing to draw", async () => {
+    await open();
+
+    expect(
+      await region("Spending by category").findByText("Nothing spent this month yet."),
+    ).toBeTruthy();
+    expect(
+      await region("Income and expenses").findByText("No income or expenses in this period yet."),
+    ).toBeTruthy();
   });
 
   it("says when the numbers could not be loaded and tries again", async () => {

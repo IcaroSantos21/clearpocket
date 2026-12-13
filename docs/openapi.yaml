@@ -937,8 +937,28 @@ components:
           description: Null for a computed occurrence.
     DashboardSummary:
       type: object
-      required: [today, month, balanceCents, incomeCents, expensesCents, upcomingBills]
+      required:
+        [today, month, balanceCents, incomeCents, expensesCents, upcomingBills, months, categories]
       properties:
+        months:
+          type: array
+          description: The last 6 months up to `month`, oldest first, posted only (**proposed**).
+          items:
+            type: object
+            required: [month, incomeCents, expensesCents]
+            properties:
+              month: { type: string }
+              incomeCents: { type: integer }
+              expensesCents: { type: integer }
+        categories:
+          type: array
+          description: Posted expenses of `month` per category, the largest first.
+          items:
+            type: object
+            required: [categoryId, spentCents]
+            properties:
+              categoryId: { type: string, format: uuid }
+              spentCents: { type: integer }
         today: { type: string, format: date }
         month: { type: string, description: "`YYYY-MM`" }
         balanceCents: { type: integer }

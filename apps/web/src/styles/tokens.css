@@ -35,6 +35,16 @@
   --color-muted-on-highlight: #55503f;
   --color-negative-on-highlight: #a11f17;
 
+  /* Charts: a fixed order of hues that stay apart under color blindness on the surface */
+  --color-chart-income: #e8740c;
+  --color-chart-expenses: #3f97c9;
+  --color-chart-1: #e8740c;
+  --color-chart-2: #3b8fd4;
+  --color-chart-3: #2fa36b;
+  --color-chart-4: #c966b7;
+  --color-chart-5: #a8901c;
+  --color-chart-rest: #9a8f77;
+
   /* Focus */
   --focus-ring: 2px solid var(--color-text);
   --focus-offset: 2px;

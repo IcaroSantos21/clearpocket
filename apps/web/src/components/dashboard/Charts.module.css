@@ -1,0 +1,93 @@
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.swatch {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 4px;
+}
+
+.income {
+  background: var(--color-chart-income);
+}
+
+.expenses {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-chart-expenses) 0 3px,
+    var(--color-surface) 3px 4px
+  );
+}
+
+.plot {
+  flex: 1;
+  min-height: 14rem;
+}
+
+.rings {
+  height: 13rem;
+}
+
+.tooltip {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-field);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+}
+
+.ranking {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.ranking li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 3rem auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rank {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 6px;
+  color: var(--color-on-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.percent {
+  text-align: right;
+  font-weight: 700;
+}
+
+.value {
+  color: var(--color-text-muted);
+  text-align: right;
+}
