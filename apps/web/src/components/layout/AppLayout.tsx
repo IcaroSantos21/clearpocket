@@ -25,8 +25,8 @@ export function AppLayout() {
   return (
     <div className="app-shell">
       <header>
+        <img className="brand-mobile" src={logo} alt="ClearPocket" />
         <LanguageSwitcher />
-        <LogoutButton />
       </header>
       <nav aria-label={t("nav.label")}>
         <img className="brand" src={logo} alt="ClearPocket" />
@@ -46,6 +46,9 @@ export function AppLayout() {
             </li>
           ))}
         </ul>
+        <div className="nav-end">
+          <LogoutButton />
+        </div>
       </nav>
       <main>
         <Outlet />

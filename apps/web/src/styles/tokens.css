@@ -29,6 +29,12 @@
   --color-warning-bg: #4a3115;
   --color-warning-on-bg: #ffd9ae;
 
+  /* The one light card of the dashboard */
+  --color-highlight: #faf3e1;
+  --color-on-highlight: #24211d;
+  --color-muted-on-highlight: #55503f;
+  --color-negative-on-highlight: #a11f17;
+
   /* Focus */
   --focus-ring: 2px solid var(--color-text);
   --focus-offset: 2px;

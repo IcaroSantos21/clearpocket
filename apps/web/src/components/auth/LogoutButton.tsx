@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { logout } from "../../lib/auth-api";
 import { errorKey } from "../../lib/error-key";
 import { endSession } from "../../lib/session";
+import { NavIcon } from "../layout/NavIcon";
 import { Button } from "../ui/Button";
 
 export function LogoutButton() {
@@ -14,7 +15,8 @@ export function LogoutButton() {
   return (
     <>
       {mutation.error ? <span role="alert">{t(errorKey(mutation.error))}</span> : null}
-      <Button variant="secondary" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
+      <Button variant="ghost" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
+        <NavIcon name="logout" />
         {t("auth.logout")}
       </Button>
     </>

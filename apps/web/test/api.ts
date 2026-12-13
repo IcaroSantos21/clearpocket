@@ -40,6 +40,24 @@ export const transaction = {
 export const page = (items: unknown[], rest: object = {}) =>
   json(200, { items, page: 1, pageSize: 20, total: items.length, ...rest });
 
+export const summary = {
+  today: "2026-12-10",
+  month: "2026-12",
+  balanceCents: 0,
+  incomeCents: 0,
+  expensesCents: 0,
+  upcomingBills: [],
+};
+
+export const safeToSpend = {
+  safeToSpendCents: 0,
+  horizonDate: "2027-01-31",
+  horizonRule: "endOfNextMonth",
+  balanceCents: 0,
+  incomeCents: 0,
+  expensesCents: 0,
+};
+
 type Handler = (body: unknown, query: URLSearchParams) => Response;
 
 /**
@@ -54,6 +72,9 @@ export const stubApi = (overrides: Record<string, Handler>) => {
     "GET /health": () => json(200, { status: "ok" }),
     "GET /categories": () => json(200, { items: categories }),
     "GET /transactions": () => page([]),
+    "GET /dashboard/summary": () => json(200, summary),
+    "GET /dashboard/safe-to-spend": () => json(200, safeToSpend),
+    "GET /alerts": () => json(200, { items: [] }),
     ...overrides,
   };
   const parse = (input: string, init: RequestInit = {}) => {

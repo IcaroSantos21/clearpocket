@@ -21,7 +21,27 @@
     "categories": "Categorias"
   },
   "dashboard": {
-    "title": "Painel"
+    "title": "Painel",
+    "safeToSpend": {
+      "title": "Livre para gastar",
+      "link": "Ver contas recorrentes",
+      "short": "Faltam {{amount}} para cobrir suas contas até {{date}}.",
+      "horizon": {
+        "nextIncome": "Calculado até {{date}}, véspera da sua próxima receita.",
+        "endOfNextMonth": "Calculado até {{date}}, porque não há receita cadastrada depois dessa data."
+      },
+      "balance": "Saldo",
+      "income": "Receitas previstas",
+      "expenses": "Contas previstas"
+    },
+    "summary": {
+      "balance": "Saldo atual",
+      "balanceLink": "Ver transações",
+      "income": "Receitas do mês",
+      "incomeLink": "Ver receitas",
+      "expenses": "Despesas do mês",
+      "expensesLink": "Ver despesas"
+    }
   },
   "transactions": {
     "title": "Transações",

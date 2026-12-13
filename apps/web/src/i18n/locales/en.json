@@ -21,7 +21,27 @@
     "categories": "Categories"
   },
   "dashboard": {
-    "title": "Dashboard"
+    "title": "Dashboard",
+    "safeToSpend": {
+      "title": "Safe to spend",
+      "link": "See recurring items",
+      "short": "You are {{amount}} short to cover your bills until {{date}}.",
+      "horizon": {
+        "nextIncome": "Calculated until {{date}}, the day before your next income.",
+        "endOfNextMonth": "Calculated until {{date}} because there is no registered income after that."
+      },
+      "balance": "Balance",
+      "income": "Planned income",
+      "expenses": "Planned bills"
+    },
+    "summary": {
+      "balance": "Current balance",
+      "balanceLink": "See transactions",
+      "income": "Income this month",
+      "incomeLink": "See income",
+      "expenses": "Expenses this month",
+      "expensesLink": "See expenses"
+    }
   },
   "transactions": {
     "title": "Transactions",
