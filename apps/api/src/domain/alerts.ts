@@ -1,6 +1,11 @@
-import { ALERT_THRESHOLDS, type Alert, type AlertSeverity } from "@clearpocket/shared";
+import {
+  ALERT_THRESHOLDS,
+  type Alert,
+  type AlertSeverity,
+  type BillAlertParams,
+} from "@clearpocket/shared";
 import type { BudgetConsumption } from "./budget-consumption";
-import { addDays, endOfMonth } from "./calendar";
+import { addDays, daysBetween, endOfMonth } from "./calendar";
 import type { PlannedEntry } from "./safe-to-spend";
 
 /** A planned item with what names it: a stored transaction or an occurrence of a rule. */
@@ -19,11 +24,20 @@ export interface AlertsInput {
   budgets: readonly BudgetConsumption[];
 }
 
-const DAY_MS = 86_400_000;
 const RANK: Record<AlertSeverity, number> = { critical: 0, warning: 1, info: 2 };
 
-const daysBetween = (from: string, to: string) =>
-  (Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS;
+export const toBill = (
+  today: string,
+  { date, amountCents, categoryId, description, ruleId, transactionId }: PlannedBill,
+): BillAlertParams => ({
+  date,
+  days: daysBetween(today, date),
+  amountCents,
+  categoryId,
+  description,
+  ruleId,
+  transactionId,
+});
 
 /** The first day, up to the end of the next month, that ends with less than zero. */
 const balanceBelowZero = ({ today, balanceCents, planned }: AlertsInput): Alert[] => {
@@ -67,18 +81,10 @@ const billsDueSoon = ({ today, planned }: AlertsInput): Alert[] => {
   return planned
     .filter(({ type, date }) => type === "expense" && date >= today && date <= last)
     .sort((a, b) => a.date.localeCompare(b.date))
-    .map(({ date, amountCents, categoryId, description, ruleId, transactionId }) => ({
+    .map((bill) => ({
       type: "BILL_DUE_SOON",
       severity: "warning",
-      params: {
-        date,
-        days: daysBetween(today, date),
-        amountCents,
-        categoryId,
-        description,
-        ruleId,
-        transactionId,
-      },
+      params: toBill(today, bill),
     }));
 };
 

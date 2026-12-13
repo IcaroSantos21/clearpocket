@@ -1,4 +1,4 @@
-import type { HorizonRule } from "@clearpocket/shared";
+import type { HorizonRule, SafeToSpend } from "@clearpocket/shared";
 import { addDays, endOfMonth } from "./calendar";
 
 export interface PlannedEntry {
@@ -6,16 +6,6 @@ export interface PlannedEntry {
   amountCents: number;
   /** `YYYY-MM-DD`. */
   date: string;
-}
-
-export interface SafeToSpend {
-  /** Negative when the bills are above what there is; never clamped. */
-  safeToSpendCents: number;
-  horizonDate: string;
-  horizonRule: HorizonRule;
-  balanceCents: number;
-  incomeCents: number;
-  expensesCents: number;
 }
 
 interface Input {
