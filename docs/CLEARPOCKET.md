@@ -235,6 +235,8 @@ safeToSpend = balance + incomeUntilHorizon - expensesUntilHorizon
 - `expensesUntilHorizon`: planned expenses dated up to the horizon date
 - `horizonDate`: where the calculation ends
 
+Planned items are the stored `planned` transactions, overdue ones included, and the occurrences of recurring rules dated from today on. A past occurrence is not counted, because it cannot be marked as posted yet (see [ADR-001](adr/001-recurring-occurrences.md)). The next registered income is the first one dated after today.
+
 **Horizon date**
 
 - If there is a next registered income, the horizon is the day **before** it.
