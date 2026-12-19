@@ -10,6 +10,8 @@ description: Review ClearPocket API changes for authentication, per-user authori
 
 Perform a defensive, evidence-based review of ClearPocket's API and shared schemas. Follow the project's documented security requirements and report only findings supported by the code or configuration inspected. This skill supplements `CLAUDE.md` and `.claude/rules/`; it does not override them.
 
+The stack is Express 5, zod and Prisma 7; there is no Next.js. To review a specific diff, commit or pull request for regressions, also use `differential-review`.
+
 ## Read before reviewing
 
 1. Read `docs/CLEARPOCKET.md` §10 (API design) and §13 (security).
@@ -33,7 +35,7 @@ Perform a defensive, evidence-based review of ClearPocket's API and shared schem
 Compare implementation against `docs/CLEARPOCKET.md` §13:
 
 - Passwords must be hashed using argon2 or bcrypt; never stored or logged in plaintext.
-- The documented session design is a JWT in an `httpOnly`, `Secure`, `SameSite` cookie with CSRF protection. Session strategy is an open decision (ADR-003); do not implement or assume a strategy without resolving the decision.
+- Sessions are server-side with a CSRF token request header (ADR-003, accepted). Check cookie attributes, lifetime, stored token hash and rate limits against that ADR.
 - Login and registration must be rate limited.
 - Authentication failures must not disclose sensitive account information unnecessarily.
 
@@ -74,7 +76,7 @@ Compare implementation against `docs/CLEARPOCKET.md` §13:
 2. Trace the authentication identity from middleware to every protected query and mutation.
 3. Check validation before business logic and persistence.
 4. Check error paths, logs, cookies/session handling, CORS, rate limiting, and external-service boundaries as applicable.
-5. Run only relevant, safe local checks that are available. The repository's current `test` scripts are placeholders and do not prove security behavior; explicitly state this limitation.
+5. Run only relevant, safe local checks. `apps/api` and `apps/web` have Vitest suites (API tests need `pnpm db:up`); `packages/shared` only echoes a message. State what actually ran.
 6. Report findings in priority order, with file/line references when available, concrete impact, evidence, and a focused remediation. Separate confirmed findings from questions or unverified concerns.
 7. Summarize reviewed areas, checks actually executed, and areas not covered.
 

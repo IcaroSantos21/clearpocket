@@ -17,7 +17,7 @@ Implement and review ClearPocket financial rules without inventing product behav
 3. Read `packages/shared` schemas/constants and the relevant code in `apps/api/src/domain` before proposing a design.
 4. Check `CLAUDE.md` and the applicable `.claude/rules/` files.
 
-If the specification does not define the behavior, state what is unspecified and ask for a decision. Do not silently choose a business rule. In particular, ask before depending on ADR-001 (materialized recurring occurrences vs. on-the-fly computation) or any other open architectural decision.
+If the specification does not define the behavior, state what is unspecified and ask for a decision. Do not silently choose a business rule. Follow the accepted ADRs in `docs/adr/` (ADR-001: recurring occurrences are computed on the fly) and check their open points.
 
 ## Non-negotiable invariants
 
@@ -34,7 +34,7 @@ If the specification does not define the behavior, state what is unspecified and
 2. Write down numeric examples before implementation. Convert every applicable documented example into a test case.
 3. Add or update tests first (RED), implement the smallest correct change (GREEN), then refactor without changing behavior.
 4. Include boundary and regression cases, not only the happy path.
-5. Run the relevant test command and available checks. The current `test` scripts are placeholders; never report them as a passing test suite. If the required test runner is not configured, report that limitation and propose only the setup needed for the task.
+5. Run the relevant tests and checks (see `test-driven-development`). `apps/api` and `apps/web` use Vitest; `packages/shared` only echoes a message, so never report it as tested.
 6. Summarize the implemented rule, assumptions, tests actually executed, and any unresolved specification questions.
 
 ## Rules to preserve
@@ -82,7 +82,7 @@ Alerts are data (`type`, `severity`, `params`); the frontend translates them. Co
 ### Recurrence and categories
 
 - Recurring due day 31 resolves to the last day of shorter months; weekends remain unchanged in the MVP.
-- Do not decide how occurrences are stored/generated until ADR-001 is resolved.
+- Recurring occurrences are computed on the fly, not stored (ADR-001).
 - A category with transactions cannot be deleted; archive it instead.
 - Deleting a recurring rule must preserve transactions already generated from it, consistent with `docs/erd.md`.
 
