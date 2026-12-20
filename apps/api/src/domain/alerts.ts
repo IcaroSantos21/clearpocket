@@ -6,6 +6,7 @@ import {
 } from "@clearpocket/shared";
 import type { BudgetConsumption } from "./budget-consumption";
 import { addDays, daysBetween, endOfMonth } from "./calendar";
+import { projectBalance } from "./projection";
 import type { PlannedEntry } from "./safe-to-spend";
 
 /** A planned item with what names it: a stored transaction or an occurrence of a rule. */
@@ -44,29 +45,22 @@ export const toBill = (
 /** The first day, up to the end of the next month, that ends with less than zero. */
 const balanceBelowZero = ({ today, balanceCents, planned }: AlertsInput): Alert[] => {
   const windowEnd = endOfMonth(today, 1);
-  const changes = new Map<string, number>([[today, 0]]);
-  for (const { type, amountCents, date } of planned) {
-    if (date > windowEnd) continue;
-    // What is overdue has not happened yet, so the earliest it can is today.
-    const day = date < today ? today : date;
-    const change = type === "income" ? amountCents : -amountCents;
-    changes.set(day, (changes.get(day) ?? 0) + change);
-  }
-
-  let balance = balanceCents;
-  for (const [date, change] of [...changes].sort(([a], [b]) => a.localeCompare(b))) {
-    balance += change;
-    if (balance < 0) {
-      return [
+  const { series } = projectBalance({
+    today,
+    days: daysBetween(today, windowEnd),
+    balanceCents,
+    planned,
+  });
+  const negative = series.find((day) => day.balanceCents < 0);
+  return negative
+    ? [
         {
           type: "BALANCE_BELOW_ZERO",
           severity: "critical",
-          params: { date, balanceCents: balance, windowEnd },
+          params: { date: negative.date, balanceCents: negative.balanceCents, windowEnd },
         },
-      ];
-    }
-  }
-  return [];
+      ]
+    : [];
 };
 
 const budgetAlerts = ({ today, budgets }: AlertsInput): Alert[] =>
