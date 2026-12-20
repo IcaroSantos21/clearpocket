@@ -1,3 +1,14 @@
+import { z } from "zod";
+import { dashboardQuerySchema } from "./dashboard";
+
+export const DEFAULT_PROJECTION_DAYS = 30;
+export const MAX_PROJECTION_DAYS = 365;
+
+/** Query strings arrive as text, so the number is converted. */
+export const projectionQuerySchema = dashboardQuerySchema.extend({
+  days: z.coerce.number().int().min(1).max(MAX_PROJECTION_DAYS).default(DEFAULT_PROJECTION_DAYS),
+});
+
 /** A rule whose occurrences the projection counts. */
 export interface ProjectionRule {
   ruleId: string;

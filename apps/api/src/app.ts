@@ -12,6 +12,7 @@ import { createBudgetsRouter } from "./modules/budgets/budgets.routes";
 import { createCategoriesRouter } from "./modules/categories/categories.routes";
 import { createDashboardRouter } from "./modules/dashboard/dashboard.routes";
 import { healthRouter } from "./modules/health/health.routes";
+import { createProjectionRouter } from "./modules/projection/projection.routes";
 import { createRecurringRouter } from "./modules/recurring/recurring.routes";
 import { createTransactionsRouter } from "./modules/transactions/transactions.routes";
 import { createProfileRouter } from "./modules/users/users.routes";
@@ -44,6 +45,7 @@ export const createApp = ({ db, logger = defaultLogger }: AppDependencies) => {
   api.use("/transactions", createTransactionsRouter(db));
   api.use("/dashboard", createDashboardRouter(db));
   api.use("/alerts", createAlertsRouter(db));
+  api.use("/projection", createProjectionRouter(db));
   app.use("/api/v1", api);
 
   app.use(notFound);
