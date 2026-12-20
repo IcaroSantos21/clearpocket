@@ -223,7 +223,18 @@
     }
   },
   "insights": {
-    "title": "Insights"
+    "title": "Insights",
+    "compared": "Compared with {{from}} to {{to}}.",
+    "summary_one": "{{count}} category grew more than usual.",
+    "summary_other": "{{count}} categories grew more than usual.",
+    "empty": "No category grew by more than {{percent}}% and more than {{amount}} in this period.",
+    "message": {
+      "SPENDING_INCREASED": "{{increase}} more than before (+{{percent}}%): {{current}}, from {{previous}}.",
+      "NEW_SPENDING": "New spending: {{current}}, with nothing before."
+    },
+    "behind_one": "The transaction behind it",
+    "behind_other": "The {{count}} largest transactions",
+    "seeAll": "See all in {{name}}"
   },
   "settings": {
     "title": "Settings",
