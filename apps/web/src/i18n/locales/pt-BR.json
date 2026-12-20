@@ -203,7 +203,24 @@
     }
   },
   "projection": {
-    "title": "Projeção"
+    "title": "Projeção",
+    "window": "Período da previsão",
+    "days_one": "{{count}} dia",
+    "days_other": "{{count}} dias",
+    "chart": "Saldo projetado",
+    "goesNegative": "Seu saldo fica negativo em {{date}}.",
+    "staysPositive": "Seu saldo não fica negativo de hoje até {{date}}.",
+    "assumptions": "O que esta previsão considera",
+    "assumption": {
+      "WINDOW_one": "De {{from}} a {{to}} ({{count}} dia).",
+      "WINDOW_other": "De {{from}} a {{to}} ({{count}} dias).",
+      "RECURRING_RULES_INCLUDED": "Itens recorrentes: {{names}}.",
+      "PLANNED_TRANSACTIONS_INCLUDED_one": "{{count}} transação prevista.",
+      "PLANNED_TRANSACTIONS_INCLUDED_other": "{{count}} transações previstas.",
+      "OVERDUE_APPLIED_TODAY_one": "{{count}} item vencido contado hoje.",
+      "OVERDUE_APPLIED_TODAY_other": "{{count}} itens vencidos contados hoje.",
+      "UNREGISTERED_BILLS_EXCLUDED": "Contas que você não cadastrou não estão incluídas."
+    }
   },
   "insights": {
     "title": "Insights"
