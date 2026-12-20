@@ -597,6 +597,49 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /recurring-rules/{id}/occurrences/{originalDate}/post:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+      - name: originalDate
+        in: path
+        required: true
+        description: The date the rule scheduled, which identifies the occurrence.
+        schema: { type: string, format: date }
+    post:
+      tags: [Recurring]
+      operationId: postOccurrence
+      summary: Mark one occurrence as posted
+      description: |
+        Creates a `posted` transaction linked to the rule and the scheduled date, and the
+        occurrence stops being planned. Amount and date default to what the occurrence says.
+        Deleting the transaction brings the occurrence back. An occurrence already posted or
+        skipped is `CONFLICT`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                amountCents: { $ref: "#/components/schemas/AmountCents" }
+                date: { type: string, format: date }
+      responses:
+        "201":
+          description: The transaction created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Transaction" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409":
+          description: Already posted, or skipped
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /recurring-rules/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -923,7 +966,8 @@ components:
   schemas:
     UpcomingBill:
       type: object
-      required: [date, days, amountCents, categoryId, description, ruleId, transactionId]
+      required:
+        [date, days, amountCents, categoryId, description, ruleId, originalDate, transactionId]
       properties:
         date: { type: string, format: date }
         days: { type: integer, description: Days from today; negative when overdue. }
@@ -931,6 +975,10 @@ components:
         categoryId: { type: string, format: uuid }
         description: { type: string }
         ruleId: { type: [string, "null"], format: uuid }
+        originalDate:
+          type: [string, "null"]
+          format: date
+          description: With `ruleId`, names the computed occurrence.
         transactionId:
           type: [string, "null"]
           format: uuid

@@ -7,6 +7,7 @@ import {
   deleteRecurringRule,
   listOccurrences,
   listRecurringRules,
+  postOccurrence,
   resetOccurrence,
   updateOccurrence,
   updateRecurringRule,
@@ -35,6 +36,10 @@ export const createRecurringRouter = (db: Database) => {
 
   router.patch("/:id/occurrences/:originalDate", async (req, res) => {
     res.json(await updateOccurrence(db, res.locals.userId, req.params, req.body));
+  });
+
+  router.post("/:id/occurrences/:originalDate/post", async (req, res) => {
+    res.status(201).json(await postOccurrence(db, res.locals.userId, req.params, req.body));
   });
 
   router.delete("/:id/occurrences/:originalDate", async (req, res) => {

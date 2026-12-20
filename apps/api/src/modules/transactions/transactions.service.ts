@@ -7,23 +7,10 @@ import type { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../lib/errors";
 import type { Database } from "../../lib/prisma";
 import { assertCategoryUsable } from "../categories/categories.service";
-
-const publicTransaction = {
-  id: true,
-  categoryId: true,
-  type: true,
-  status: true,
-  amountCents: true,
-  date: true,
-  description: true,
-  recurringRuleId: true,
-} satisfies Prisma.TransactionSelect;
-
-type Row = Prisma.TransactionGetPayload<{ select: typeof publicTransaction }>;
+import { publicTransaction, toResponse } from "./transaction-response";
 
 // Calendar dates cross the database as midnight UTC and leave the API as `YYYY-MM-DD`.
 const toDate = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`);
-const toResponse = (row: Row) => ({ ...row, date: row.date.toISOString().slice(0, 10) });
 
 const notFound = () => new AppError(404, "NOT_FOUND", "Resource not found");
 

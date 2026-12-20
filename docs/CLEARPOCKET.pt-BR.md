@@ -237,7 +237,7 @@ safeToSpend = balance + incomeUntilHorizon - expensesUntilHorizon
 - `expensesUntilHorizon`: despesas previstas com data até o horizonte
 - `horizonDate`: onde o cálculo termina
 
-Os itens previstos são as transações `planned` gravadas, inclusive as vencidas, e as ocorrências de regras recorrentes de hoje em diante. Uma ocorrência passada não é contada, porque ainda não é possível marcá-la como paga (ver [ADR-001](adr/001-recurring-occurrences.md)). A próxima receita cadastrada é a primeira com data depois de hoje.
+Os itens previstos são as transações `planned` gravadas, inclusive as vencidas, e as ocorrências de regras recorrentes de hoje em diante. Uma ocorrência passada não é contada, e uma já marcada como realizada deixa de ser prevista (ver [ADR-001](adr/001-recurring-occurrences.md)). A próxima receita cadastrada é a primeira com data depois de hoje.
 
 **Data de horizonte**
 
@@ -340,7 +340,7 @@ REST, JSON, prefixo `/api/v1`. O contrato completo será escrito em OpenAPI.
 | Transações | `GET/POST /transactions`, `GET/PATCH/DELETE /transactions/:id` |
 | Categorias | `GET/POST /categories`, `PATCH /categories/:id` |
 | Orçamentos | `GET /budgets?month=`, `PUT /budgets/:categoryId/:month` |
-| Recorrências | `GET/POST /recurring-rules`, `PATCH/DELETE /recurring-rules/:id` |
+| Recorrências | `GET/POST /recurring-rules`, `PATCH/DELETE /recurring-rules/:id`, `POST /recurring-rules/:id/occurrences/:originalDate/post` |
 | Dashboard | `GET /dashboard/summary`, `GET /dashboard/safe-to-spend` |
 | Insights | `GET /insights?from=&to=` |
 | Projeção | `GET /projection?days=` |

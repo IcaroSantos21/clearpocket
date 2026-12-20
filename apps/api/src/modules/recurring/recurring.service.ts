@@ -2,15 +2,21 @@ import {
   createRecurringRuleRequestSchema,
   listOccurrencesQuerySchema,
   occurrenceParamsSchema,
+  postOccurrenceRequestSchema,
   updateOccurrenceRequestSchema,
   updateRecurringRuleRequestSchema,
 } from "@clearpocket/shared";
 import { expandOccurrences, type OccurrenceException } from "../../domain/occurrences";
 import { recurrenceDates } from "../../domain/recurrence-dates";
-import type { Prisma } from "../../generated/prisma/client";
+import { Prisma } from "../../generated/prisma/client";
 import { AppError } from "../../lib/errors";
 import type { Database } from "../../lib/prisma";
 import { assertCategoryUsable } from "../categories/categories.service";
+import {
+  publicTransaction,
+  toResponse as toTransactionResponse,
+} from "../transactions/transaction-response";
+import { findPosted, toPosted } from "./posted";
 
 const publicRule = {
   id: true,
@@ -127,7 +133,7 @@ const publicException = {
 /** Computed on the fly (ADR-001): nothing is generated, so asking again changes nothing. */
 export const listOccurrences = async (db: Database, userId: string, query: unknown) => {
   const { from, to, includeSkipped } = listOccurrencesQuerySchema.parse(query);
-  const [rules, exceptions] = await Promise.all([
+  const [rules, exceptions, posted] = await Promise.all([
     db.recurringRule.findMany({
       where: {
         userId,
@@ -147,14 +153,24 @@ export const listOccurrences = async (db: Database, userId: string, query: unkno
       },
       select: publicException,
     }),
+    findPosted(db, userId),
   ]);
 
   return {
     items: expandOccurrences(rules.map(toResponse), from, to, exceptions.map(toException), {
       includeSkipped: includeSkipped === "true",
+      posted: toPosted(posted),
     }),
   };
 };
+
+const alreadyPosted = () => new AppError(409, "CONFLICT", "This occurrence is already posted");
+
+const findOwnPosted = (db: Database, userId: string, ruleId: string, originalDate: string) =>
+  db.transaction.findFirst({
+    where: { userId, recurringRuleId: ruleId, originalDate: toDate(originalDate) },
+    select: { id: true },
+  });
 
 /** The rule, if it is the user's and schedules that date. */
 const findScheduled = async (db: Database, userId: string, params: unknown) => {
@@ -172,6 +188,8 @@ export const updateOccurrence = async (
 ) => {
   const changes = updateOccurrenceRequestSchema.parse(input);
   const { rule, originalDate } = await findScheduled(db, userId, params);
+  // A posted occurrence is a transaction now; it is edited there.
+  if (await findOwnPosted(db, userId, rule.id, originalDate)) throw alreadyPosted();
   const key = {
     recurringRuleId_originalDate: { recurringRuleId: rule.id, originalDate: toDate(originalDate) },
   };
@@ -211,7 +229,52 @@ export const updateOccurrence = async (
 /** Forgets every edit and skip of one occurrence, so it is what the rule says again. */
 export const resetOccurrence = async (db: Database, userId: string, params: unknown) => {
   const { rule, originalDate } = await findScheduled(db, userId, params);
+  // Its edit must survive, or deleting the transaction would bring back the rule's values.
+  if (await findOwnPosted(db, userId, rule.id, originalDate)) throw alreadyPosted();
   await db.recurrenceException.deleteMany({
     where: { userId, recurringRuleId: rule.id, originalDate: toDate(originalDate) },
   });
+};
+
+/** Records one occurrence as a posted transaction (ADR-001). */
+export const postOccurrence = async (
+  db: Database,
+  userId: string,
+  params: unknown,
+  input: unknown,
+) => {
+  const confirmed = postOccurrenceRequestSchema.parse(input ?? {});
+  const { rule, originalDate } = await findScheduled(db, userId, params);
+
+  const exception = await db.recurrenceException.findFirst({
+    where: { userId, recurringRuleId: rule.id, originalDate: toDate(originalDate) },
+    select: publicException,
+  });
+  if (exception?.skipped) {
+    throw new AppError(409, "CONFLICT", "A skipped occurrence cannot be posted");
+  }
+
+  try {
+    const row = await db.transaction.create({
+      data: {
+        userId,
+        recurringRuleId: rule.id,
+        originalDate: toDate(originalDate),
+        type: rule.type,
+        status: "posted",
+        categoryId: rule.categoryId,
+        description: rule.description,
+        amountCents: confirmed.amountCents ?? exception?.amountCents ?? rule.amountCents,
+        date: confirmed.date ? toDate(confirmed.date) : (exception?.date ?? toDate(originalDate)),
+      },
+      select: publicTransaction,
+    });
+    return toTransactionResponse(row);
+  } catch (error) {
+    // The unique index decides, so two requests at once cannot both post it.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw alreadyPosted();
+    }
+    throw error;
+  }
 };

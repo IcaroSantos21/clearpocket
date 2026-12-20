@@ -181,6 +181,12 @@
   border-top: 0;
 }
 
+.billAction {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 0 var(--space-2);
+}
+
 .billName {
   grid-area: name;
   font-weight: 600;

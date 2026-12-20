@@ -51,6 +51,7 @@ erDiagram
         uuid user_id FK
         uuid category_id FK
         uuid recurring_rule_id FK "null for manual entries"
+        date original_date "occurrence it was posted from"
         enum type "income or expense"
         enum status "planned or posted"
         int amount_cents
@@ -142,7 +143,7 @@ One table holds both kinds:
 | `transactions` | `(user_id, date)` | Listing and filtering by period, monthly totals |
 | `transactions` | `(user_id, status, date)` | Balance (posted only) and forecast (planned only) |
 | `transactions` | `(category_id)` | Budget consumption per category, foreign key lookups |
-| `transactions` | `(recurring_rule_id)` | Occurrences of a rule |
+| `transactions` | unique `(recurring_rule_id, original_date)` | Occurrences of a rule; one posting per occurrence |
 | `budgets` | unique `(user_id, category_id, month)` | One limit per category per month |
 | `recurring_rules` | `(user_id)`, `(category_id)` | Listing and foreign key lookups |
 | `recurrence_exceptions` | unique `(recurring_rule_id, original_date)`, `(user_id)` | One exception per occurrence; period lookups |
@@ -177,8 +178,8 @@ The API validates the same rules with zod. The database constraints are the last
 
 ## Recurrence (ADR-001)
 
-Occurrences are [computed on the fly](adr/001-recurring-occurrences.md), not stored. One part of the schema is still missing:
+Occurrences are [computed on the fly](adr/001-recurring-occurrences.md), not stored.
 
 - **Exceptions** (`REC-04`) are stored in `recurrence_exceptions`, keyed by rule and originally scheduled date. An exception for a date the rule no longer schedules (after a due day change, for example) stays but is ignored.
-- **Posted occurrences** need that original date on the `Transaction`, so they are not counted twice.
+- **Posted occurrences** are transactions with `recurring_rule_id` and `original_date`. The computed occurrence with that identity is left out, so it is not counted twice. Deleting the transaction brings it back.
 - **Meaning of `due_day`** depends on `frequency` (decided): day of the month for monthly and yearly rules (31 and 29 fall on the last day of shorter months), weekday for weekly rules, 1 (Monday) to 7 (Sunday). A yearly rule falls in the month of `start_date`. The API validates the weekday range; the database only checks 1 to 31.

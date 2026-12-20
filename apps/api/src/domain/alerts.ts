@@ -13,6 +13,7 @@ export interface PlannedBill extends PlannedEntry {
   categoryId: string;
   description: string;
   ruleId: string | null;
+  originalDate: string | null;
   transactionId: string | null;
 }
 
@@ -28,7 +29,7 @@ const RANK: Record<AlertSeverity, number> = { critical: 0, warning: 1, info: 2 }
 
 export const toBill = (
   today: string,
-  { date, amountCents, categoryId, description, ruleId, transactionId }: PlannedBill,
+  { date, amountCents, categoryId, description, ruleId, originalDate, transactionId }: PlannedBill,
 ): BillAlertParams => ({
   date,
   days: daysBetween(today, date),
@@ -36,6 +37,7 @@ export const toBill = (
   categoryId,
   description,
   ruleId,
+  originalDate,
   transactionId,
 });
 

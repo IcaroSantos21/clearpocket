@@ -31,6 +31,7 @@ const protectedRoutes = [
   ["DELETE", "/recurring-rules/0199a1b2-0000-7000-8000-000000000001"],
   ["PATCH", "/recurring-rules/0199a1b2-0000-7000-8000-000000000001/occurrences/2026-12-05"],
   ["DELETE", "/recurring-rules/0199a1b2-0000-7000-8000-000000000001/occurrences/2026-12-05"],
+  ["POST", "/recurring-rules/0199a1b2-0000-7000-8000-000000000001/occurrences/2026-12-05/post"],
   ["GET", "/transactions"],
   ["POST", "/transactions"],
   ["GET", "/transactions/0199a1b2-0000-7000-8000-000000000001"],

@@ -34,9 +34,17 @@ export interface Occurrence {
   skipped: boolean;
 }
 
+/** An occurrence already recorded as a posted transaction. */
+export interface PostedOccurrence {
+  ruleId: string;
+  originalDate: string;
+}
+
 interface Options {
   /** Skipped occurrences are left out unless asked for. */
   includeSkipped?: boolean;
+  /** These are never returned: what was posted is no longer planned. */
+  posted?: readonly PostedOccurrence[];
 }
 
 /**
@@ -48,7 +56,7 @@ export const expandOccurrences = (
   from: string,
   to: string,
   exceptions: readonly OccurrenceException[] = [],
-  { includeSkipped = false }: Options = {},
+  { includeSkipped = false, posted = [] }: Options = {},
 ): Occurrence[] =>
   rules
     .flatMap((rule) => {
@@ -62,7 +70,10 @@ export const expandOccurrences = (
         ...moved.filter((originalDate) => recurrenceDates(rule, originalDate, originalDate).length),
       ]);
 
+      const done = new Set(posted.filter((p) => p.ruleId === rule.id).map((p) => p.originalDate));
+
       return [...originals].flatMap((originalDate): Occurrence[] => {
+        if (done.has(originalDate)) return [];
         const exception = own.get(originalDate);
         const date = exception?.date ?? originalDate;
         if (date < from || date > to) return [];

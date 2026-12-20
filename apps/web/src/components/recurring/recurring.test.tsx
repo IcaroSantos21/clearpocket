@@ -286,3 +286,37 @@ describe("recurring items screen", () => {
     expect((await screen.findByRole("alert")).textContent).toContain("could not find");
   });
 });
+
+describe("marking an occurrence as posted", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 15) });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const route = `POST /recurring-rules/${rent.id}/occurrences/2027-01-05/post`;
+
+  it("confirms the amount and date, paying today when it is early", async () => {
+    const { api, actor } = await open({ [route]: () => json(201, {}) });
+
+    await actor.click(screen.getByRole("button", { name: "Mark as posted: Rent" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByLabelText("Date")).toHaveProperty("value", "2026-12-15");
+    await actor.click(dialog.getByRole("button", { name: "Mark as posted" }));
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(api.calls(route)[0]?.body).toEqual({ amountCents: 150_000, date: "2026-12-15" });
+  });
+
+  it("says why it could not be posted and stays open", async () => {
+    const { actor } = await open({ [route]: () => apiError(409, "CONFLICT") });
+
+    await actor.click(screen.getByRole("button", { name: "Mark as posted: Rent" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await actor.click(dialog.getByRole("button", { name: "Mark as posted" }));
+
+    const alert = await dialog.findByRole("alert");
+    expect(alert.textContent).toBe("This conflicts with existing data.");
+  });
+});

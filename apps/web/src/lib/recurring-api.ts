@@ -1,5 +1,6 @@
 import type {
   CreateRecurringRuleRequest,
+  PostOccurrenceRequest,
   RecurrenceFrequency,
   TransactionType,
   UpdateOccurrenceRequest,
@@ -59,4 +60,14 @@ export const updateOccurrence = (
   apiFetch<Occurrence>(`/recurring-rules/${ruleId}/occurrences/${originalDate}`, {
     method: "PATCH",
     body: JSON.stringify(changes),
+  });
+
+export const postOccurrence = (
+  ruleId: string,
+  originalDate: string,
+  confirmed: PostOccurrenceRequest,
+) =>
+  apiFetch<undefined>(`/recurring-rules/${ruleId}/occurrences/${originalDate}/post`, {
+    method: "POST",
+    body: JSON.stringify(confirmed),
   });
