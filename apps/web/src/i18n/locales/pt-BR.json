@@ -223,7 +223,18 @@
     }
   },
   "insights": {
-    "title": "Insights"
+    "title": "Insights",
+    "compared": "Comparado com {{from}} a {{to}}.",
+    "summary_one": "{{count}} categoria cresceu mais que o normal.",
+    "summary_other": "{{count}} categorias cresceram mais que o normal.",
+    "empty": "Nenhuma categoria cresceu mais de {{percent}}% e mais de {{amount}} neste período.",
+    "message": {
+      "SPENDING_INCREASED": "{{increase}} a mais que antes (+{{percent}}%): {{current}}, contra {{previous}}.",
+      "NEW_SPENDING": "Gasto novo: {{current}}, sem nada no período anterior."
+    },
+    "behind_one": "A transação por trás",
+    "behind_other": "As {{count}} maiores transações",
+    "seeAll": "Ver tudo em {{name}}"
   },
   "settings": {
     "title": "Configurações",

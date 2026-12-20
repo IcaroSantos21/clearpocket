@@ -1,0 +1,84 @@
+.period {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 14rem));
+  gap: var(--space-3);
+}
+
+.compared {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.summary {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.category {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.message {
+  margin: 0;
+}
+
+.behind {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name amount"
+    "date amount";
+  align-items: center;
+  column-gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.name {
+  grid-area: name;
+  overflow-wrap: anywhere;
+}
+
+.date {
+  grid-area: date;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.amount {
+  grid-area: amount;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.all {
+  justify-self: start;
+  padding: var(--space-2) 0;
+  color: var(--color-accent-text);
+}
+
+.alert {
+  margin: 0;
+  color: var(--color-negative);
+  font-weight: 600;
+}

@@ -270,6 +270,8 @@ Os itens previstos são as transações `planned` gravadas, inclusive as vencida
 ### 8.3 Insights ("por que estou gastando mais?")
 
 - Comparar a mesma categoria entre o período atual e o anterior.
+- O período anterior de um que começa no dia 1º e fica dentro de um mês são os mesmos dias do mês anterior (um mês inteiro contra o mês inteiro). Qualquer outro é comparado com a mesma quantidade de dias imediatamente antes.
+- Gasto em uma categoria sem nada antes, acima de R$ 50, é relevante e aparece como novo, sem porcentagem.
 - Um aumento é *relevante* quando é **maior que 15% e maior que R$ 50** (limiares são constantes, fáceis de ajustar).
 - Retornar as principais transações que contribuíram em cada categoria relevante.
 

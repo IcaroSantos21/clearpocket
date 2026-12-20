@@ -268,6 +268,8 @@ Planned items are the stored `planned` transactions, overdue ones included, and 
 ### 8.3 Insights ("why am I spending more?")
 
 - Compare the same category between the current period and the previous one.
+- The previous period of one that starts on the 1st and stays inside a month is the same days of the month before (a whole month against the whole month). Any other one is compared with as many days just before it.
+- Spending in a category with nothing before, above R$ 50, is relevant and reported as new, with no percentage.
 - An increase is *relevant* when it is **greater than 15% and greater than R$ 50** (thresholds are constants, easy to tune).
 - Return the top contributing transactions for each relevant category.
 

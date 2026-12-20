@@ -92,6 +92,8 @@ tags:
     description: Balance, safe-to-spend and monthly figures
   - name: Projection
     description: Daily balance forecast
+  - name: Insights
+    description: Why spending changed
   - name: Alerts
     description: Contextual notifications as data
 
@@ -929,6 +931,35 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /insights:
+    get:
+      tags: [Insights]
+      operationId: getInsights
+      summary: Categories that grew between two periods
+      description: |
+        Posted expenses of `from` to `to`, both included, against the previous period: for a
+        period inside one month that starts on the 1st, the same days of the month before (a
+        whole month against the whole month); otherwise as many days just before. An increase
+        is listed when it is above 15% and above R$ 50. At most a year.
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: to
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: The largest increase first
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InsightsReport" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /alerts:
     get:
       tags: [Alerts]
@@ -993,6 +1024,43 @@ components:
       schema: { type: string }
 
   schemas:
+    Period:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string, format: date }
+        to: { type: string, format: date }
+    InsightsReport:
+      type: object
+      required: [period, previousPeriod, items]
+      properties:
+        period: { $ref: "#/components/schemas/Period" }
+        previousPeriod: { $ref: "#/components/schemas/Period" }
+        items:
+          type: array
+          items:
+            type: object
+            required: [code, params]
+            properties:
+              code: { type: string, enum: [SPENDING_INCREASED, NEW_SPENDING] }
+              params:
+                type: object
+                properties:
+                  categoryId: { type: string, format: uuid }
+                  currentCents: { type: integer }
+                  previousCents: { type: integer }
+                  increaseCents: { type: integer }
+                  percent: { type: [integer, "null"] }
+                  topTransactions:
+                    type: array
+                    maxItems: 3
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string, format: uuid }
+                        date: { type: string, format: date }
+                        amountCents: { type: integer }
+                        description: { type: string }
     Projection:
       type: object
       required: [series, firstNegativeDate, assumptions]
