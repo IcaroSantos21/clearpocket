@@ -11,3 +11,4 @@ export * from "./schemas/category";
 export * from "./schemas/transaction";
 export * from "./schemas/dashboard";
 export * from "./schemas/projection";
+export * from "./schemas/insights";
