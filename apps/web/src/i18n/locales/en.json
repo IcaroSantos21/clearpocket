@@ -203,7 +203,24 @@
     }
   },
   "projection": {
-    "title": "Projection"
+    "title": "Projection",
+    "window": "Period to forecast",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "chart": "Projected balance",
+    "goesNegative": "Your balance goes below zero on {{date}}.",
+    "staysPositive": "Your balance does not go below zero from today through {{date}}.",
+    "assumptions": "What this forecast assumes",
+    "assumption": {
+      "WINDOW_one": "From {{from}} to {{to}} ({{count}} day).",
+      "WINDOW_other": "From {{from}} to {{to}} ({{count}} days).",
+      "RECURRING_RULES_INCLUDED": "Recurring items: {{names}}.",
+      "PLANNED_TRANSACTIONS_INCLUDED_one": "{{count}} planned transaction.",
+      "PLANNED_TRANSACTIONS_INCLUDED_other": "{{count}} planned transactions.",
+      "OVERDUE_APPLIED_TODAY_one": "{{count}} overdue item counted today.",
+      "OVERDUE_APPLIED_TODAY_other": "{{count}} overdue items counted today.",
+      "UNREGISTERED_BILLS_EXCLUDED": "Bills you have not registered are not included."
+    }
   },
   "insights": {
     "title": "Insights"
