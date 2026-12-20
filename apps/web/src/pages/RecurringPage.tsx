@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useCategories, useCategoryName } from "../components/categories/use-categories";
 import { OccurrenceForm } from "../components/recurring/OccurrenceForm";
 import styles from "../components/recurring/Recurring.module.css";
+import { PostOccurrenceForm } from "../components/recurring/PostOccurrenceForm";
 import { RuleForm, recurringKey, type Weekday } from "../components/recurring/RuleForm";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
@@ -32,6 +33,7 @@ export function RecurringPage() {
   const categoryName = useCategoryName();
   const [editingRule, setEditingRule] = useState<RecurringRule | "new" | null>(null);
   const [editingOccurrence, setEditingOccurrence] = useState<Occurrence | null>(null);
+  const [posting, setPosting] = useState<Occurrence | null>(null);
 
   const from = today();
   const to = addDays(from, UPCOMING_DAYS);
@@ -133,6 +135,13 @@ export function RecurringPage() {
                     <div className={styles.actions}>
                       <Button
                         variant="ghost"
+                        aria-label={t("recurring.post.actionName", { name })}
+                        onClick={() => setPosting(item)}
+                      >
+                        {t("recurring.post.action")}
+                      </Button>
+                      <Button
+                        variant="ghost"
                         aria-label={t("recurring.upcoming.editName", { name })}
                         onClick={() => setEditingOccurrence(item)}
                       >
@@ -198,6 +207,12 @@ export function RecurringPage() {
         </Card>
       </section>
 
+      {posting ? (
+        <PostOccurrenceForm
+          occurrence={{ ...posting, name: ruleName(posting) }}
+          onClose={() => setPosting(null)}
+        />
+      ) : null}
       {editingRule ? (
         <RuleForm
           rule={editingRule === "new" ? undefined : editingRule}

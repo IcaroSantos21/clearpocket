@@ -10,6 +10,7 @@ const item = (changes: Partial<PlannedBill>): PlannedBill => ({
   categoryId: "home",
   description: "Rent",
   ruleId: null,
+  originalDate: null,
   transactionId: "t1",
   ...changes,
 });
@@ -131,6 +132,7 @@ describe("generateAlerts (spec §8.4)", () => {
             categoryId: "home",
             description: "Rent",
             ruleId: null,
+            originalDate: null,
             transactionId: "t1",
           },
         },

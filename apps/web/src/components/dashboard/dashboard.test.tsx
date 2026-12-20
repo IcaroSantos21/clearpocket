@@ -175,6 +175,7 @@ describe("dashboard", () => {
         categoryId: String(categories[1]?.id),
         description: "Rent",
         ruleId: null,
+        originalDate: null,
         transactionId: "t1",
       },
     },
@@ -241,6 +242,7 @@ describe("dashboard", () => {
       amountCents: 1_000,
       categoryId: String(categories[1]?.id),
       ruleId: null,
+      originalDate: null,
       transactionId: date,
     });
     await open({
@@ -261,6 +263,36 @@ describe("dashboard", () => {
       "WaterOverdue by 1 day · Dec 9, 2026R$10.00",
       "GasDue today · Dec 10, 2026R$10.00",
       "HousingDue in 10 days · Dec 20, 2026R$10.00",
+    ]);
+  });
+
+  it("offers to mark as posted only what is still an occurrence", async () => {
+    const bill = (description: string, changes: object) => ({
+      date: "2026-12-12",
+      days: 2,
+      description,
+      amountCents: 1_000,
+      categoryId: String(categories[1]?.id),
+      ruleId: "0199a1b2-0000-7000-8000-000000000301",
+      originalDate: null,
+      transactionId: null,
+      ...changes,
+    });
+    await open({
+      "GET /dashboard/summary": () =>
+        json(200, {
+          ...summary,
+          upcomingBills: [
+            bill("Rent", { originalDate: "2026-12-12" }),
+            bill("Stored", { transactionId: "0199a1b2-0000-7000-8000-000000000201" }),
+          ],
+        }),
+    });
+    const card = region("Upcoming bills");
+
+    await card.findByText("Rent");
+    expect(card.getAllByRole("button", { name: /posted/ })).toEqual([
+      card.getByRole("button", { name: "Mark as posted: Rent" }),
     ]);
   });
 });

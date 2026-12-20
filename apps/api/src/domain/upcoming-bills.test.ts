@@ -9,6 +9,7 @@ const bill = (date: string, changes: Partial<PlannedBill> = {}): PlannedBill => 
   categoryId: "home",
   description: "Rent",
   ruleId: null,
+  originalDate: null,
   transactionId: date,
   ...changes,
 });

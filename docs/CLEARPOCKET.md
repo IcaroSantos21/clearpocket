@@ -235,7 +235,7 @@ safeToSpend = balance + incomeUntilHorizon - expensesUntilHorizon
 - `expensesUntilHorizon`: planned expenses dated up to the horizon date
 - `horizonDate`: where the calculation ends
 
-Planned items are the stored `planned` transactions, overdue ones included, and the occurrences of recurring rules dated from today on. A past occurrence is not counted, because it cannot be marked as posted yet (see [ADR-001](adr/001-recurring-occurrences.md)). The next registered income is the first one dated after today.
+Planned items are the stored `planned` transactions, overdue ones included, and the occurrences of recurring rules dated from today on. A past occurrence is not counted, and one already marked as posted is no longer planned (see [ADR-001](adr/001-recurring-occurrences.md)). The next registered income is the first one dated after today.
 
 **Horizon date**
 
@@ -338,7 +338,7 @@ REST, JSON, prefix `/api/v1`. The full contract will be written in OpenAPI.
 | Transactions | `GET/POST /transactions`, `GET/PATCH/DELETE /transactions/:id` |
 | Categories | `GET/POST /categories`, `PATCH /categories/:id` |
 | Budgets | `GET /budgets?month=`, `PUT /budgets/:categoryId/:month` |
-| Recurring | `GET/POST /recurring-rules`, `PATCH/DELETE /recurring-rules/:id` |
+| Recurring | `GET/POST /recurring-rules`, `PATCH/DELETE /recurring-rules/:id`, `POST /recurring-rules/:id/occurrences/:originalDate/post` |
 | Dashboard | `GET /dashboard/summary`, `GET /dashboard/safe-to-spend` |
 | Insights | `GET /insights?from=&to=` |
 | Projection | `GET /projection?days=` |

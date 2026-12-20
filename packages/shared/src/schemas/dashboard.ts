@@ -29,6 +29,8 @@ export interface BillAlertParams {
   /** As the user typed it. */
   description: string;
   ruleId: string | null;
+  /** With `ruleId`, names the occurrence; `null` for a stored transaction. */
+  originalDate: string | null;
   transactionId: string | null;
 }
 

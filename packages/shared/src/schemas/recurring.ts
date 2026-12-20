@@ -98,3 +98,10 @@ export const updateOccurrenceRequestSchema = z
   .superRefine(requireChanges);
 
 export type UpdateOccurrenceRequest = z.infer<typeof updateOccurrenceRequestSchema>;
+
+/** Record one occurrence as posted. What is not sent is what the occurrence already says. */
+export const postOccurrenceRequestSchema = z
+  .strictObject({ amountCents: amountCentsSchema, date: isoDateSchema })
+  .partial();
+
+export type PostOccurrenceRequest = z.infer<typeof postOccurrenceRequestSchema>;

@@ -106,3 +106,17 @@
   color: var(--color-negative);
   font-weight: 600;
 }
+
+/* Three actions do not fit beside the name on a phone, so they get their own row. */
+@media (max-width: 600px) {
+  .item {
+    grid-template-areas:
+      "main amount"
+      "meta meta"
+      "actions actions";
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+}

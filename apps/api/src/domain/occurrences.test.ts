@@ -188,3 +188,38 @@ describe("exceptions to a single occurrence", () => {
     ).toEqual([]);
   });
 });
+
+describe("posted occurrences", () => {
+  const posted = [{ ruleId: "rent", originalDate: "2026-12-05" }];
+
+  it("are no longer planned, even when skipped ones are asked for", () => {
+    const items = expandOccurrences([rule("rent")], "2026-12-01", "2027-01-31", [], {
+      includeSkipped: true,
+      posted,
+    });
+
+    expect(items.map((i) => i.originalDate)).toEqual(["2027-01-05"]);
+  });
+
+  it("are found by their scheduled date, not by the date they were moved to", () => {
+    const moved = {
+      ruleId: "rent",
+      originalDate: "2026-12-05",
+      skipped: false,
+      amountCents: null,
+      date: "2026-12-20",
+    };
+
+    expect(
+      expandOccurrences([rule("rent")], "2026-12-10", "2026-12-31", [moved], { posted }),
+    ).toEqual([]);
+  });
+
+  it("leave the same date of other rules alone", () => {
+    const items = expandOccurrences([rule("rent"), rule("gym")], "2026-12-01", "2026-12-31", [], {
+      posted,
+    });
+
+    expect(items.map((i) => i.ruleId)).toEqual(["gym"]);
+  });
+});
