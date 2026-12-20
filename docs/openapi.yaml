@@ -90,6 +90,8 @@ tags:
     description: Income and expenses
   - name: Dashboard
     description: Balance, safe-to-spend and monthly figures
+  - name: Projection
+    description: Daily balance forecast
   - name: Alerts
     description: Contextual notifications as data
 
@@ -900,6 +902,33 @@ paths:
         "401": { $ref: "#/components/responses/Unauthorized" }
         "500": { $ref: "#/components/responses/InternalError" }
 
+  /projection:
+    get:
+      tags: [Projection]
+      operationId: getProjection
+      summary: Daily projected balance
+      description: |
+        From `today` to `days` after it, both included, starting at the current balance.
+        Planned transactions and recurring occurrences not yet posted are applied on their
+        date; overdue planned transactions are applied today.
+      parameters:
+        - name: days
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 365, default: 30 }
+        - name: today
+          in: query
+          description: The date where the user is; the server's UTC date when left out.
+          schema: { type: string, format: date }
+      responses:
+        "200":
+          description: The series, the first negative date and the assumptions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Projection" }
+        "400": { $ref: "#/components/responses/ValidationError" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
   /alerts:
     get:
       tags: [Alerts]
@@ -964,6 +993,38 @@ components:
       schema: { type: string }
 
   schemas:
+    Projection:
+      type: object
+      required: [series, firstNegativeDate, assumptions]
+      properties:
+        series:
+          type: array
+          items:
+            type: object
+            required: [date, balanceCents, incomeCents, expensesCents]
+            properties:
+              date: { type: string, format: date }
+              balanceCents: { type: integer, description: At the end of the day. }
+              incomeCents: { type: integer }
+              expensesCents: { type: integer }
+        firstNegativeDate: { type: [string, "null"], format: date }
+        assumptions:
+          type: array
+          items:
+            type: object
+            required: [code, params]
+            properties:
+              code:
+                type: string
+                enum:
+                  [
+                    WINDOW,
+                    RECURRING_RULES_INCLUDED,
+                    PLANNED_TRANSACTIONS_INCLUDED,
+                    OVERDUE_APPLIED_TODAY,
+                    UNREGISTERED_BILLS_EXCLUDED,
+                  ]
+              params: { type: object }
     UpcomingBill:
       type: object
       required:

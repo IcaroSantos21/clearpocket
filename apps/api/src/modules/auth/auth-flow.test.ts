@@ -23,6 +23,7 @@ const protectedRoutes = [
   ["GET", "/dashboard/summary"],
   ["GET", "/dashboard/safe-to-spend"],
   ["GET", "/alerts"],
+  ["GET", "/projection"],
   ["PUT", "/budgets/0199a1b2-0000-7000-8000-000000000001/2026-12"],
   ["GET", "/recurring-rules"],
   ["GET", "/recurring-rules/occurrences?from=2026-12-01&to=2026-12-31"],
